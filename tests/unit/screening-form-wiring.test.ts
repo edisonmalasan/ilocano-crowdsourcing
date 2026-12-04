@@ -312,7 +312,7 @@ describe("resume never enrolls while explicit agreement writes only the receipt"
 });
 
 describe("the form refuses an empty submit and never fabricates an answer", () => {
-  it("a single submit control guards on the selection, and no approved level appears near it", () => {
+  it("both responsive submit controls share the selection guard", () => {
     // With no selection there is nothing to submit, so the missing answer must
     // be identified on the control and NO request may begin. Silently writing
     // any real proficiency level here — or submitting a null decline — is
@@ -325,17 +325,12 @@ describe("the form refuses an empty submit and never fabricates an answer", () =
     // never chose.
     const source = code(FORM_PATH);
 
-    // Exactly one submit control. A second affordance submitting without a
-    // selection is the shape the skip button used to have.
+    // Both layouts render from the same submit button definition.
     expect(source.match(/type="submit"/g)).toHaveLength(1);
     expect(source).not.toMatch(/run\(null\)/);
 
-    // The empty case is refused on the form with the field-attached message,
-    // before any transition begins.
-    expect(source).toMatch(/if \(selection === null\) return/);
-    expect(source).toMatch(
-      /setError\(selection === null \? t\("screening\.failure\.invalid\.enroll"\) : null\)/,
-    );
+    // The empty case is refused before any transition begins.
+    expect(source).toMatch(/if \(inFlight\.current \|\| selection === null\) return;/);
 
     // Belt and braces: no proficiency LEVEL may appear as a literal ANYWHERE in
     // the component. `run` now takes no argument at all, so a literal level at
@@ -369,16 +364,11 @@ describe("the form refuses an empty submit and never fabricates an answer", () =
 
 describe("a rejected submission reaches the field", () => {
   it("the error state is forwarded to the control, not just held in state", () => {
-    // Holding `error` in state and never passing it down is the shape of a silent
-    // failure: the participant presses submit, nothing happens, and nothing explains
-    // why. `AnswerGroup` renders `role="alert"`, `aria-invalid`, and `aria-describedby`
-    // — all of it invisible unless the call site actually forwards the value.
-    // Third-round review confirmed `error={undefined}` left the suite green.
     const source = code(FORM_PATH);
 
-    // The failure text is rendered as an alert, and linked to the control group.
-    expect(source).toMatch(/role="alert"/);
-    expect(source).toMatch(/describedBy=\{alertText \? consentErrorId : undefined\}/);
+    // Submission failures are announced and associated with the submit button.
+    expect(source).toMatch(/id=\{submitErrorId\} role="alert"/);
+    expect(source).toMatch(/aria-describedby=\{\s*alertText \? [^\n]*submitErrorId/);
     expect(source).toMatch(/\{alertText\}/);
 
     // Forwarding is necessary and NOT sufficient. The forwarded value must actually be

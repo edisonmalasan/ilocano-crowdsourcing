@@ -33,7 +33,7 @@ describe("English public routes ignore former preferences", () => {
       expect(html).toContain("Rate 5 Ilocano sentences");
       expect(html).toContain("Agree and start");
       expect(html).toContain("I am 18 or older and agree to the ");
-      expect(html).not.toContain('type="checkbox"');
+      expect(html).toContain('type="checkbox"');
       expect(html).not.toContain('aria-pressed="true"');
     }
   });

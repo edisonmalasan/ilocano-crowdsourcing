@@ -68,10 +68,14 @@ function radios() {
   return view.all(".sd-levels button") as HTMLButtonElement[];
 }
 function submitButton() {
-  return view.one<HTMLButtonElement>('button[type="submit"]');
+  return view.one<HTMLButtonElement>(".sd-go-desktop .sd-cta");
 }
-/** "Agree and start" is the agreement itself; there is no separate checkbox to press. */
-function agree() {}
+function consentCheckbox() {
+  return view.one<HTMLInputElement>('.sd-consent-summary input[type="checkbox"]');
+}
+function agree() {
+  view.press(consentCheckbox());
+}
 function answer(index = 4) {
   view.press(radios()[index]!);
 }
@@ -94,7 +98,7 @@ afterEach(() => {
 describe("explicit screening agreement", () => {
   it("starts with nothing chosen and preserves five ordered proficiency labels", () => {
     // WEAKNESS: Markup and state are observed in happy-dom; CSS rendering and real keyboard focus remain outside this synthetic DOM test.
-    expect(view.all('input[type="checkbox"]')).toHaveLength(0);
+    expect(consentCheckbox().checked).toBe(false);
     expect(radios().map((r) => r.textContent)).toEqual(
       ILOCANO_PROFICIENCY_CHOICES.map((c) => c.label),
     );
@@ -103,28 +107,40 @@ describe("explicit screening agreement", () => {
     expect(view.one("h1").textContent).toBe("Rate 5 Ilocano sentences");
     expect(submitButton().textContent).toBe("Agree and start");
   });
-  it("keeps Agree and start disabled until a level is chosen, ranking the bars high to low", () => {
-    // WEAKNESS: The disabled flag and bar counts are read from the DOM; real focus order and CSS are outside this synthetic test.
+  it("offers guidance before a choice is made and ranks the bars high to low", () => {
+    const compactButton = view.one<HTMLButtonElement>(".sd-go-compact .sd-cta");
     expect(submitButton().disabled).toBe(true);
+    expect(compactButton.disabled).toBe(true);
+    expect(view.container.textContent).toContain("Choose one option to continue.");
     const lit = radios().map((r) => r.querySelectorAll(".sd-lv i.on").length);
     expect(lit).toEqual([5, 4, 3, 2, 1]);
     answer(0);
-    expect(submitButton().disabled).toBe(false);
+    expect(submitButton().disabled).toBe(true);
+    expect(compactButton.disabled).toBe(false);
     expect(radios()[0]!.getAttribute("aria-pressed")).toBe("true");
+    agree();
+    expect(submitButton().disabled).toBe(false);
+    agree();
+    expect(submitButton().disabled).toBe(true);
   });
   it("sends no request when submitted without a level", async () => {
     // WEAKNESS: The missing-answer branch is exercised; a proficiency-dependent refusal for a particular valid choice is covered separately.
     h.stored = "v-0123456789abcdef0123456789abcdef";
+    agree();
     await view.submitFormAndSettle(form());
     expect(h.enroll).toEqual([]);
     expect(h.resume).toEqual([]);
     expect(h.consent).toEqual([]);
     expect(h.pushes).toEqual([]);
-    expect(view.container.textContent).toMatch(/pick one of the options/);
+  });
+  it("sends no request on desktop with a level but without consent", async () => {
+    answer();
+    await view.submitFormAndSettle(form());
+    expect(h.order).toEqual([]);
   });
   it("opens the unchanged notice in a modal sheet, closes on Escape and returns focus", async () => {
     // WEAKNESS: happy-dom does not implement `inert` or a real focus trap, so only the attribute and the focus calls are observed.
-    const trigger = view.one<HTMLButtonElement>("button.sd-lnk");
+    const trigger = view.one<HTMLButtonElement>(".sd-go-desktop .sd-lnk");
     trigger.focus();
     view.press(trigger);
     await view.settle();

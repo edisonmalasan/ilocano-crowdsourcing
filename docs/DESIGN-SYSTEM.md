@@ -42,12 +42,19 @@ The pages and their layouts:
 | Route / state | Component |
 | --- | --- |
 | `/`, `/start` | `ScreeningForm` (welcome); "Welcome back" when a stored attempt exists (`LandingAction`) |
-| Consent sheet | `ConsentSheet`, opened from the "consent" link; shows the unchanged versioned notice |
+| Consent sheet | `ConsentSheet`, opened from the agreement statement; shows the versioned notice |
 | `/validate`, `/validate/[batchId]` | `StartBatch`, `OwnedSessionGate`, `ValidationSessionRunner` |
 | Sentence | `ValidationForm`, `RatingCards`, `EntryCard`, `BatchProgress` |
 | Loading / transition | `ValidationSkeleton` |
+
 | Status screens | `StatusScreen`; inline failures use the `sd-alert` pattern |
 | Backdrop | `Backdrop` (root layout), driven by `stage-store.ts` |
+
+At the 1000px desktop breakpoint, the headline sits above a left-aligned translucent form panel.
+The panel stacks the proficiency choices, age and consent statement, and "Agree and start".
+Both layouts require a proficiency selection. Desktop also requires the consent checkbox.
+The compact layout keeps the consent statement under the button. Submitting records explicit
+agreement and starts the attempt.
 
 The researcher area is **not** redesigned. It uses the same tokens through the existing utilities
 (`bg-paper-raised`, `text-ink-muted`, `Card`, `Button`…), so it renders as flat dark panels. The

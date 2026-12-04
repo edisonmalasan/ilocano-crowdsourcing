@@ -191,12 +191,14 @@ describe("landing route", () => {
     html = await renderRoute(HomePage);
   });
 
-  it("is the welcome screen: one h1, the level scale and one agreement control", () => {
+  it("renders the welcome heading and an agreement control for each layout", () => {
     // WEAKNESS: renderToStaticMarkup never runs an effect, so a client-side swap to another screen after hydration (for example a stored attempt replacing the form) is invisible here, and the heading count could be right while the live page differs.
     expect((html.match(/<h1/g) ?? []).length).toBe(1);
     expect(html).toContain("Rate 5 Ilocano sentences");
     expect(html).toContain("Agree and start");
-    expect((html.match(/type="submit"/g) ?? []).length).toBe(1);
+    expect((html.match(/type="submit"/g) ?? []).length).toBe(2);
+    expect(html).toContain("sd-go-desktop");
+    expect(html).toContain("sd-go-compact");
   });
 
   it("no longer says the study is not open", () => {
@@ -252,19 +254,16 @@ describe("screening route", () => {
 
   it("keeps the approved question for assistive technology beside the visible legend", () => {
     // WEAKNESS: the text is searched for anywhere in the markup, so it could be moved outside the fieldset legend (losing its accessible-name role) and this assertion would still pass.
-    expect(html).toContain("Your Ilocano level");
+    expect(html).toContain("Your Ilocano Proficiency");
     expect(html).toContain(ILOCANO_PROFICIENCY_QUESTION);
   });
 
-  it("keeps the agreement statement and the notice link next to the single submit control", () => {
-    // WEAKNESS: the 400 character window and the dialog attribute pattern are positional proxies; a statement rendered visually far from the button by CSS, or a link that no longer opens the sheet, would still satisfy them.
+  it("puts the desktop agreement statement and notice link before its submit control", () => {
     const statementAt = html.indexOf("I am 18 or older and agree to the ");
     const submitAt = html.indexOf('type="submit"');
-    expect(submitAt).toBeGreaterThan(-1);
-    // The statement and its link sit directly after the control the participant presses.
-    expect(statementAt).toBeGreaterThan(submitAt);
-    expect(statementAt - submitAt).toBeLessThan(400);
-    expect(html).toMatch(/aria-haspopup="dialog"[^>]*>consent</);
+    expect(statementAt).toBeGreaterThan(-1);
+    expect(submitAt).toBeGreaterThan(statementAt);
+    expect(html).toMatch(/aria-haspopup="dialog"[^>]*>research consent notice</);
   });
 
   it("does not display the notice inline; the sheet holds it (see consent-sheet)", () => {

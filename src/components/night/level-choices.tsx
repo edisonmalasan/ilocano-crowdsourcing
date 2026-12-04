@@ -16,6 +16,7 @@ export interface LevelChoicesProps {
   readonly onChange: (value: string) => void;
   readonly disabled?: boolean;
   readonly describedBy?: string;
+  readonly hint?: string;
 }
 
 const BARS = 5;
@@ -43,6 +44,7 @@ export function LevelChoices({
   onChange,
   disabled = false,
   describedBy,
+  hint,
 }: LevelChoicesProps) {
   return (
     <fieldset aria-describedby={describedBy}>
@@ -50,6 +52,7 @@ export function LevelChoices({
         {legend}
         <span className="sd-sr">. {approvedQuestion}</span>
       </legend>
+      {hint ? <p className="sd-level-hint">{hint}</p> : null}
       <div className="sd-levels">
         {options.map((option, index) => {
           const pressed = option.value === value;

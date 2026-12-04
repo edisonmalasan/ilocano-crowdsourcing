@@ -38,9 +38,13 @@ export interface ScreeningFormProps {
 export function ScreeningForm({ locale }: ScreeningFormProps) {
   const t = translatorFor(locale);
   const router = useRouter();
-  const consentErrorId = useId();
+  const consentStatementId = useId();
+  const consentCheckboxId = useId();
+  const compactStatementId = useId();
+  const submitErrorId = useId();
   const consentTrigger = useRef<HTMLButtonElement>(null);
   const [consentOpen, setConsentOpen] = useState(false);
+  const [consentChecked, setConsentChecked] = useState(false);
   const [consentError, setConsentError] = useState<string | null>(null);
   const inFlight = useRef(false);
   const [selection, setSelection] = useState<IlocanoProficiency | null>(null);
@@ -127,16 +131,10 @@ export function ScreeningForm({ locale }: ScreeningFormProps) {
     await enroll(answer);
   }
 
-  /**
-   * "Agree and start" IS the explicit agreement: the button is the act that used to be a checkbox,
-   * and it sends the identical `consentAccepted: true` + notice version payload. It is disabled
-   * until a level is chosen, so a missing level never reaches the server.
-   */
-  function run(): void {
-    if (inFlight.current) return;
-    setError(selection === null ? t("screening.failure.invalid.enroll") : null);
+  function run(compact: boolean): void {
+    if (inFlight.current || selection === null) return;
+    if (!compact && !consentChecked) return;
     setConsentError(null);
-    if (selection === null) return;
     const answer = selection;
     inFlight.current = true;
     startTransition(async () => {
@@ -150,13 +148,46 @@ export function ScreeningForm({ locale }: ScreeningFormProps) {
 
   const alertText = consentError ?? error;
 
+  function consentLink(desktop: boolean) {
+    return (
+      <button
+        type="button"
+        className="sd-lnk"
+        aria-haspopup="dialog"
+        onClick={(event) => {
+          consentTrigger.current = event.currentTarget;
+          setConsentOpen(true);
+        }}
+      >
+        {t(desktop ? "welcome.consentNotice" : "welcome.agree.link")}
+      </button>
+    );
+  }
+
+  function startButton(desktop: boolean) {
+    const statementId = desktop ? consentStatementId : compactStatementId;
+    return (
+      <button
+        type="submit"
+        data-compact-start={desktop ? undefined : ""}
+        className="sd-cta"
+        disabled={isPending || selection === null || (desktop && !consentChecked)}
+        aria-describedby={alertText ? `${statementId} ${submitErrorId}` : statementId}
+        aria-busy={isPending ? true : undefined}
+      >
+        {isPending ? t("screening.submitting") : t("welcome.agree")}
+      </button>
+    );
+  }
+
   return (
     <>
       <form
-        className="sd-main"
+        className="sd-main sd-onboarding"
         onSubmit={(event) => {
           event.preventDefault();
-          run();
+          const submitter = (event.nativeEvent as SubmitEvent).submitter;
+          run(submitter?.hasAttribute("data-compact-start") === true);
         }}
         noValidate
       >
@@ -164,57 +195,61 @@ export function ScreeningForm({ locale }: ScreeningFormProps) {
           <h1>{t("welcome.title")}</h1>
         </div>
 
-        <LevelChoices
-          legend={t("welcome.levelLegend")}
-          approvedQuestion={t("screening.question")}
-          options={ILOCANO_PROFICIENCY_CHOICES.map((choice) => ({
-            value: choice.value,
-            label: t(PROFICIENCY_LABEL_KEYS[choice.value]),
-          }))}
-          value={selection}
-          disabled={isPending}
-          describedBy={alertText ? consentErrorId : undefined}
-          onChange={(value) => {
-            setSelection(toIlocanoProficiency(value));
-            setError(null);
-            setConsentError(null);
-          }}
-        />
+        <div className="sd-onboarding-panel">
+          <LevelChoices
+            legend={t("welcome.levelLegend")}
+            approvedQuestion={t("screening.question")}
+            options={ILOCANO_PROFICIENCY_CHOICES.map((choice) => ({
+              value: choice.value,
+              label: t(PROFICIENCY_LABEL_KEYS[choice.value]),
+            }))}
+            value={selection}
+            disabled={isPending}
+            hint={t("welcome.levelHint")}
+            onChange={(value) => {
+              setSelection(toIlocanoProficiency(value));
+              setError(null);
+              setConsentError(null);
+            }}
+          />
 
-        <div className="sd-go">
-          <button
-            type="submit"
-            className="sd-cta"
-            disabled={selection === null || isPending}
-            aria-busy={isPending ? true : undefined}
-          >
-            {isPending ? t("screening.submitting") : t("welcome.agree")}
-          </button>
-          <p className="sd-fine">
-            {t("welcome.agree.before")}
-            <button
-              ref={consentTrigger}
-              type="button"
-              className="sd-lnk"
-              aria-haspopup="dialog"
-              onClick={() => setConsentOpen(true)}
-            >
-              {t("welcome.agree.link")}
-            </button>
-            {t("welcome.agree.after")}
-          </p>
+          <div className="sd-go sd-go-desktop">
+            <div className="sd-consent-summary">
+              <input
+                id={consentCheckboxId}
+                type="checkbox"
+                checked={consentChecked}
+                disabled={isPending}
+                onChange={(event) => setConsentChecked(event.currentTarget.checked)}
+                aria-labelledby={consentStatementId}
+              />
+              <p id={consentStatementId}>
+                <label htmlFor={consentCheckboxId}>{t("welcome.agree.before")}</label>
+                {consentLink(true)}
+                {t("welcome.agree.after")}
+              </p>
+            </div>
+            {startButton(true)}
+          </div>
+          <div className="sd-go sd-go-compact">
+            {startButton(false)}
+            <p id={compactStatementId} className="sd-fine">
+              {t("welcome.agree.before")}
+              {consentLink(false)}
+              {t("welcome.agree.after")}
+            </p>
+          </div>
+          {alertText ? (
+            <p id={submitErrorId} role="alert" className="sd-alert">
+              {alertText}
+            </p>
+          ) : null}
+          {notice ? (
+            <p className="sd-hint" role="status">
+              {notice}
+            </p>
+          ) : null}
         </div>
-
-        {alertText ? (
-          <p id={consentErrorId} role="alert" className="sd-alert">
-            {alertText}
-          </p>
-        ) : null}
-        {notice ? (
-          <p className="sd-hint" role="status">
-            {notice}
-          </p>
-        ) : null}
       </form>
 
       <ConsentSheet
