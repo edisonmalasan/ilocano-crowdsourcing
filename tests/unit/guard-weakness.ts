@@ -69,8 +69,8 @@ export const GUARD_WEAKNESS: Readonly<Record<string, Readonly<Record<string, str
       "a dead accepted branch containing the expected apply and return tokens satisfies this source-shape scan; only the separate DOM checks observe actual navigation after consent.",
     "resume never enrolls while explicit agreement writes only the receipt > the whole resume action touches the repository read-only":
       "a repository method named `.insert(`, `.save(`, or `.patch(` — the forbidden set is four exact names, so renaming a writer closes this guard without changing behaviour.",
-    "the form refuses an empty submit and never fabricates an answer > a single submit control guards on the selection, and no approved level appears near it":
-      "a refusal that sets a DIFFERENT error, or none at all — the guard pins the catalog key of the message, not that a request is actually withheld; the no-request half is behavioural and lives in `tests/dom/screening-form.test.tsx`.",
+    "the form refuses an empty submit and never fabricates an answer > both responsive submit controls share the selection guard":
+      "a submit handler that bypasses the guarded function can leave every checked source pattern intact; the DOM tests exercise whether submission actually writes.",
     "a rejected submission reaches the field > the error state is forwarded to the control, not just held in state":
       "`error={error}` on a control that never renders it — the regex proves the value reached SOME JSX attribute, not that it is rendered or announced.",
     "the resume component's promises are backed by its calls > clears the stale identifier unconditionally on the path that claims it did":

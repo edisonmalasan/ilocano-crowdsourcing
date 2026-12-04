@@ -259,6 +259,7 @@ describe("screening route", () => {
   });
 
   it("puts the desktop agreement statement and notice link before its submit control", () => {
+    // WEAKNESS: Static markup order does not catch CSS that visually reorders the consent statement and button.
     const statementAt = html.indexOf("I am 18 or older and agree to the ");
     const submitAt = html.indexOf('type="submit"');
     expect(statementAt).toBeGreaterThan(-1);

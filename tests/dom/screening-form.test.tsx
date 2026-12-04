@@ -108,6 +108,7 @@ describe("explicit screening agreement", () => {
     expect(submitButton().textContent).toBe("Agree and start");
   });
   it("offers guidance before a choice is made and ranks the bars high to low", () => {
+    // WEAKNESS: CSS can hide the hint or reverse the visible bar order while leaving these DOM assertions intact.
     const compactButton = view.one<HTMLButtonElement>(".sd-go-compact .sd-cta");
     expect(submitButton().disabled).toBe(true);
     expect(compactButton.disabled).toBe(true);
@@ -134,6 +135,7 @@ describe("explicit screening agreement", () => {
     expect(h.pushes).toEqual([]);
   });
   it("sends no request on desktop with a level but without consent", async () => {
+    // WEAKNESS: A submitter-specific bypass could evade this test because the synthetic submit has no submitter.
     answer();
     await view.submitFormAndSettle(form());
     expect(h.order).toEqual([]);
