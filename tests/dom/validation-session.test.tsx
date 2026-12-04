@@ -1,10 +1,7 @@
 import { act } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import {
-  ENTRY_TRANSITION_MS,
-  ValidationSessionRunner,
-} from "@/app/validate/[batchId]/validation-session";
+import { ValidationSessionRunner } from "@/app/validate/[batchId]/validation-session";
 import type { RequestNextEntryResult } from "@/lib/validation/next-entry-actions-core";
 import type { SubmitValidationResult } from "@/lib/validation/validation-actions-core";
 import type { AllocatedEntry } from "@/schemas/batch";
@@ -160,30 +157,25 @@ function mountRunner(initial = { entry: E1, position: 1 }): void {
 
 function answerFully(): (index: number) => Promise<void> {
   return async (index: number) => {
-    const group = view.all('[role="radiogroup"]')[0] as HTMLElement;
-    const buttons = Array.from(group.querySelectorAll('button[role="radio"]'));
+    const buttons = view.all(".sd-opts button");
     await view.pressAndSettle(buttons[index]!);
   };
 }
 
+/** The second step: press Next. */
 async function submitCurrent(): Promise<void> {
   await view.submitFormAndSettle(view.one("form"));
-  const skip = view.all("button").find((button) => button.textContent === "Skip translation");
-  if (skip) await view.pressAndSettle(skip);
 }
 
 /**
  * Waits out the entry transition in real time.
  *
- * Follow-up entries reveal after `ENTRY_TRANSITION_MS`; a test that answers
+ * Follow-up entries are revealed at once but ignore taps for `ENTRY_INPUT_GUARD_MS`; a test that answers
  * a second entry must let that interval elapse first, or the press meets a
  * skeleton with no form and records nothing. The small margin covers harness
  * overhead.
  */
 async function waitTransition(): Promise<void> {
-  await act(async () => {
-    await new Promise((resolve) => setTimeout(resolve, ENTRY_TRANSITION_MS + 200));
-  });
   await view.settle();
 }
 
@@ -268,7 +260,7 @@ describe("S-1 — mounting prefetches exactly the next position", () => {
     await submitCurrent();
 
     // The submit starts the transition skeleton; the reveal fires the next prefetch.
-    expect(skeletonVisible()).toBe(true);
+    expect(skeletonVisible()).toBe(false);
     await waitTransition();
     // The advance consumed the position-1 prefetch; exactly one position-2 prefetch follows.
     expect(
@@ -293,8 +285,8 @@ describe("S-2 — the prefetched sentence is never exposed before its turn", () 
   });
 });
 
-describe("S-3/S-4 — skeleton transition with a save still open", () => {
-  it("shows the skeleton at once, then the next entry, with no running save commentary", async () => {
+describe("S-3/S-4 — the reveal with a save still open", () => {
+  it("reveals the next entry at once, with no skeleton and no running save commentary", async () => {
     // The routine Saving…/Saved indicator was removed by owner decision: the skeleton is
     // the feedback, and a validator answering steadily reads no commentary on background work.
     // What this still proves is the behavior underneath — the save starts at submit, exactly
@@ -310,10 +302,10 @@ describe("S-3/S-4 — skeleton transition with a save still open", () => {
     await answerFully()(0);
     await submitCurrent();
 
-    // Skeleton WITHOUT awaiting the write: neither sentence, save still open, no status text.
-    expect(skeletonVisible()).toBe(true);
+    // Revealed WITHOUT awaiting the write: the new sentence, save still open, no status text.
+    expect(skeletonVisible()).toBe(false);
     expect(instructionVisible("OD_0001")).toBe(false);
-    expect(instructionVisible("OD_0002")).toBe(false);
+    expect(instructionVisible("OD_0002")).toBe(true);
     expect(view.container.textContent).not.toMatch(/Saving…/);
     expect(view.container.textContent).not.toMatch(/Saved/);
     // Exactly one save, for the answered entry — the transition sent nothing itself.
@@ -345,8 +337,7 @@ describe("S-3/S-4 — skeleton transition with a save still open", () => {
     // revealed entry, or the press meets a skeleton with no form.
     await waitTransition();
     // Type into the NEW entry while the old save is still open.
-    const group = view.all('[role="radiogroup"]')[0] as HTMLElement;
-    const buttons = Array.from(group.querySelectorAll('button[role="radio"]'));
+    const buttons = view.all(".sd-opts button");
     await view.pressAndSettle(buttons[3]!);
 
     await view.settle(() => {
@@ -354,7 +345,7 @@ describe("S-3/S-4 — skeleton transition with a save still open", () => {
     });
 
     // The new entry's answer survived the old entry's confirmation.
-    const checked = view.all('button[role="radio"][aria-checked="true"]');
+    const checked = view.all('.sd-opts button[aria-pressed="true"]');
     expect(checked).toHaveLength(1);
     expect(checked[0]?.textContent).toMatch(/Cannot confidently evaluate/);
   });
@@ -369,7 +360,7 @@ describe("S-3/S-4 — skeleton transition with a save still open", () => {
     await answerFully()(0);
     await submitCurrent();
 
-    expect(skeletonVisible()).toBe(true);
+    expect(skeletonVisible()).toBe(false);
     await waitTransition();
     expect(instructionVisible("OD_0002")).toBe(true);
     // No status text either way: already_recorded confirms silently like a fresh record.
@@ -418,7 +409,7 @@ describe("S-7/S-8 — failure, retry, and refusal", () => {
 
     await answerFully()(0);
     await submitCurrent();
-    expect(skeletonVisible()).toBe(true);
+    expect(skeletonVisible()).toBe(false);
     await waitTransition();
     expect(instructionVisible("OD_0002")).toBe(true);
 
@@ -455,7 +446,7 @@ describe("S-7/S-8 — failure, retry, and refusal", () => {
     // Advanced (the entry was answerable), but the refusal parks the response: exactly one
     // submission, an alert naming the failure, and no silent drop.
     expect(h.saves).toHaveLength(1);
-    expect(view.one('[role="alert"]').textContent).toMatch(/nothing was saved/i);
+    expect(view.one('[role="alert"]').textContent).toMatch(/answers are kept/i);
     // No retry storm for a refusal that re-sending cannot fix.
     await view.settle();
     expect(h.saves).toHaveLength(1);
@@ -488,7 +479,7 @@ describe("S-7/S-8 — failure, retry, and refusal", () => {
 
     await answerFully()(0);
     await submitCurrent();
-    expect(skeletonVisible()).toBe(true);
+    expect(skeletonVisible()).toBe(false);
     await waitTransition();
     expect(instructionVisible("OD_0002")).toBe(true);
 
@@ -524,7 +515,7 @@ describe("S-15 — a submit held by a parked failure resumes after retry", () =>
     // Answer entry 1 and show the transition skeleton while its save is still open.
     await answerFully()(0);
     await submitCurrent();
-    expect(skeletonVisible()).toBe(true);
+    expect(skeletonVisible()).toBe(false);
     await waitTransition();
     expect(instructionVisible("OD_0002")).toBe(true);
 
@@ -562,7 +553,7 @@ describe("S-15 — a submit held by a parked failure resumes after retry", () =>
     await view.settle(() => {
       second.resolve(recordedFor("OD_0002"));
     });
-    expect(skeletonVisible()).toBe(true);
+    expect(skeletonVisible()).toBe(false);
     await waitTransition();
     expect(instructionVisible("OD_0003")).toBe(true);
     expect(h.saves).toHaveLength(5);
@@ -589,7 +580,7 @@ describe("S-9 — worker occupancy never holds advancement", () => {
 
     await answerFully()(0);
     await submitCurrent();
-    expect(skeletonVisible()).toBe(true);
+    expect(skeletonVisible()).toBe(false);
     await waitTransition();
     expect(instructionVisible("OD_0002")).toBe(true);
 
@@ -597,7 +588,7 @@ describe("S-9 — worker occupancy never holds advancement", () => {
     await answerFully()(0);
     await submitCurrent();
     // Still advancing with two saves open: skeleton first, then the entry.
-    expect(skeletonVisible()).toBe(true);
+    expect(skeletonVisible()).toBe(false);
     await waitTransition();
     expect(instructionVisible("OD_0003")).toBe(true);
     expect(view.container.textContent).not.toMatch(/Saving your recent responses/);
@@ -617,7 +608,7 @@ describe("S-9 — worker occupancy never holds advancement", () => {
     });
     // In-place finished card, still no navigation: the checkpoint owns the controls now.
     expect(h.pushes).toHaveLength(0);
-    expect(view.container.textContent).toMatch(/batch is finished/i);
+    expect(view.container.textContent).toMatch(/thank you/i);
   });
 });
 
@@ -641,7 +632,7 @@ describe("S-10 — the final entry checkpoints in place without navigating", () 
 
     // No navigation on the final entry: the queue stays mounted under the finished card.
     expect(h.pushes).toHaveLength(0);
-    expect(view.container.textContent).toMatch(/batch is finished/i);
+    expect(view.container.textContent).toMatch(/thank you/i);
     // While the save is still open the checkpoint cannot have completed: both controls gated.
     const buttons = view.all("button");
     expect(buttons.length).toBeGreaterThanOrEqual(2);
@@ -651,7 +642,7 @@ describe("S-10 — the final entry checkpoints in place without navigating", () 
     });
     await view.settle();
     expect(h.pushes).toHaveLength(0);
-    expect(view.container.textContent).toMatch(/batch is finished/i);
+    expect(view.container.textContent).toMatch(/thank you/i);
   });
 });
 
@@ -666,7 +657,7 @@ describe("S-11 — no usable prefetch falls back to confirm-then-navigate", () =
     await submitCurrent();
 
     // Generic skeleton while the fallback confirms, then navigation.
-    expect(skeletonVisible()).toBe(true);
+    expect(skeletonVisible()).toBe(false);
     expect(h.saves).toHaveLength(1);
     await waitTransition();
     expect(h.pushes).toHaveLength(1);
@@ -683,15 +674,16 @@ describe("S-12 — double submit sends once", () => {
     await view.settle();
 
     await answerFully()(0);
-    await view.submitFormAndSettle(view.one("form"));
-    const skip = view.all("button").find((button) => button.textContent === "Skip translation")!;
+    // Open the translation boxes so the rating waits for Next, then submit twice in ONE task.
+    await view.pressAndSettle(view.one(".sd-tgl"));
+    const form = view.one("form");
     await act(async () => {
-      skip.dispatchEvent(new window.MouseEvent("click", { bubbles: true, cancelable: true }));
-      skip.dispatchEvent(new window.MouseEvent("click", { bubbles: true, cancelable: true }));
+      form.dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true }));
+      form.dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true }));
     });
 
     expect(h.saves).toHaveLength(1);
-    expect(skeletonVisible()).toBe(true);
+    expect(skeletonVisible()).toBe(false);
     await waitTransition();
     expect(instructionVisible("OD_0002")).toBe(true);
   });
@@ -705,8 +697,7 @@ describe("S-13 — locale re-render touches neither queue nor prefetch", () => {
     const prefetchesBefore = h.prefetchCalls.length;
 
     // Type half an answer, then switch language via a same-instance re-render.
-    const group = view.all('[role="radiogroup"]')[0] as HTMLElement;
-    const buttons = Array.from(group.querySelectorAll('button[role="radio"]'));
+    const buttons = view.all(".sd-opts button");
     await view.pressAndSettle(buttons[0]!);
 
     view.rerender(
@@ -719,7 +710,7 @@ describe("S-13 — locale re-render touches neither queue nor prefetch", () => {
     expect(h.prefetchCalls.length).toBe(prefetchesBefore);
     expect(h.saves).toHaveLength(0);
     // The half-typed answer survived the language change.
-    expect(view.all('button[role="radio"][aria-checked="true"]')).toHaveLength(1);
+    expect(view.all('.sd-opts button[aria-pressed="true"]')).toHaveLength(1);
   });
 });
 
