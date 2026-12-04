@@ -17,7 +17,7 @@ export const ENGLISH_COPY = {
   "common.beforeYouStart": "Before you start",
   skipToContent: "Skip to content",
   "welcome.title": "Rate 5 Ilocano sentences",
-  "welcome.levelLegend": "Your Ilocano level",
+  "welcome.levelLegend": "Your Ilocano Proficiency",
   "welcome.agree": "Agree and start",
   "welcome.agree.before": "I am 18 or older and agree to the ",
   "welcome.agree.link": "consent",
