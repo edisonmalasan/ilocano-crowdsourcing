@@ -114,9 +114,16 @@ describe("importing the merged synthetic dataset", () => {
 
   async function importAll(): Promise<DatasetImportResult> {
     const { entries, report } = parseSyntheticDataset(readSource());
+    let writes = 0;
     return importDatasetEntries(
       entries,
-      { upsert: (entry) => upsertWithParams(db, entry) },
+      {
+        async upsert(entry) {
+          // Let Vitest process worker messages during long in-memory PostgreSQL runs.
+          if (++writes % 128 === 0) await new Promise<void>((resolve) => setImmediate(resolve));
+          return upsertWithParams(db, entry);
+        },
+      },
       report,
     );
   }

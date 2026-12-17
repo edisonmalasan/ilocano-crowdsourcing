@@ -114,8 +114,11 @@ const CREATED_AT_AS_EPOCH_TEXT_V2 =
  * that "worked".
  */
 function pgliteRpcClient(executor: QueryExecutor) {
+  let calls = 0;
   return {
     async rpc(fn: string, args: Record<string, unknown>): Promise<SupabaseRpcResultLike> {
+      // Unlike PostgREST, PGlite can run thousands of calls without yielding to worker IPC.
+      if (++calls % 128 === 0) await new Promise<void>((resolve) => setImmediate(resolve));
       // The only function any caller here may name. Refusing rather than interpolating means a
       // test cannot accidentally prove something about a different function.
       if (fn !== "dataset_entries_import_v4") {
