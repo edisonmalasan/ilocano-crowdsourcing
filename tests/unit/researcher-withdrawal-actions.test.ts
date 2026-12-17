@@ -240,7 +240,7 @@ describe("ResearcherWithdrawalsPage", () => {
     expect(html).toContain('<main id="main"');
     expect([...html.matchAll(/<h1[^>]*>/g)]).toHaveLength(1);
     expect(html).toContain("Withdrawal requests");
-    expect(html).toContain("Sign out");
+    expect(html).not.toContain("Sign out");
     expect(html).toContain("Look up reference code");
     expect(html).toContain("Removal affects the study database and future exports.");
   });
