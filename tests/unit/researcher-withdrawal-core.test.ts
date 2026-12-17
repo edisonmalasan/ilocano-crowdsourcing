@@ -14,7 +14,11 @@ import {
   runWithdrawalConfirm,
   runWithdrawalPreview,
 } from "@/lib/admin/withdrawal-core";
-import { RepositoryError, type SignInAttemptsRepository, type WithdrawalsRepository } from "@/lib/repositories";
+import {
+  RepositoryError,
+  type SignInAttemptsRepository,
+  type WithdrawalsRepository,
+} from "@/lib/repositories";
 import type { SupabaseClientLike } from "@/lib/repositories/supabase/client";
 import {
   CONFIRM_WITHDRAWAL_FUNCTION,
@@ -30,7 +34,9 @@ import {
 const SAMPLE_HEX = "0123456789abcdef0123456789abcdef";
 const SAMPLE_UPPER = "0123456789ABCDEF0123456789ABCDEF";
 const SAMPLE_HYPHENATED = "01234567-89AB-cdef-0123-456789abcdef";
-const SAMPLE_SESSION_DIGEST = createHash("sha256").update("signed-cookie-value", "utf8").digest("hex");
+const SAMPLE_SESSION_DIGEST = createHash("sha256")
+  .update("signed-cookie-value", "utf8")
+  .digest("hex");
 const ADMIN_ENV = {
   operatorSecrets: ["valid-operator-secret-01"],
   sessionSecret: "session-secret-with-plenty-of-bytes-123456",
@@ -67,7 +73,9 @@ describe("normalizeReferenceCode and withdrawal schemas", () => {
     ["double hyphen", "01234567--89abcdef0123456789abcdef"],
   ])("rejects invalid reference code: %s", (_label, candidate) => {
     expect(normalizeReferenceCode(candidate)).toBeNull();
-    expect(withdrawalPreviewInputSchema.safeParse({ referenceCode: candidate }).success).toBe(false);
+    expect(withdrawalPreviewInputSchema.safeParse({ referenceCode: candidate }).success).toBe(
+      false,
+    );
   });
 
   it("enforces strictObject on preview and confirm schemas", () => {
@@ -111,12 +119,24 @@ describe("verifySameOrigin", () => {
     ["missing origin", { host: "sadino.example" }],
     ["null origin", { origin: "null", host: "sadino.example" }],
     ["cross-origin origin", { origin: "https://evil.example", host: "sadino.example" }],
-    ["cross-site sec-fetch-site", { origin: "https://sadino.example", host: "sadino.example", "sec-fetch-site": "cross-site" }],
-    ["same-site sec-fetch-site", { origin: "https://sadino.example", host: "sadino.example", "sec-fetch-site": "same-site" }],
-    ["proto mismatch", { origin: "http://sadino.example", host: "sadino.example", "x-forwarded-proto": "https" }],
+    [
+      "cross-site sec-fetch-site",
+      { origin: "https://sadino.example", host: "sadino.example", "sec-fetch-site": "cross-site" },
+    ],
+    [
+      "same-site sec-fetch-site",
+      { origin: "https://sadino.example", host: "sadino.example", "sec-fetch-site": "same-site" },
+    ],
+    [
+      "proto mismatch",
+      { origin: "http://sadino.example", host: "sadino.example", "x-forwarded-proto": "https" },
+    ],
     ["missing host", { origin: "https://sadino.example" }],
     ["origin with path", { origin: "https://sadino.example/path", host: "sadino.example" }],
-    ["origin with credentials", { origin: "https://user:pass@sadino.example", host: "sadino.example" }],
+    [
+      "origin with credentials",
+      { origin: "https://user:pass@sadino.example", host: "sadino.example" },
+    ],
   ])("fails closed on %s", (_label, headers) => {
     expect(verifySameOrigin(headerReader(headers))).toBe(false);
   });
@@ -132,7 +152,12 @@ describe("computeSessionDigest", () => {
 });
 
 describe("SupabaseWithdrawalsRepository", () => {
-  function fakeRpcClient(handler: (fn: string, args: Record<string, unknown>) => Promise<{ data: unknown; error: { code: string; message: string } | null }>): SupabaseClientLike {
+  function fakeRpcClient(
+    handler: (
+      fn: string,
+      args: Record<string, unknown>,
+    ) => Promise<{ data: unknown; error: { code: string; message: string } | null }>,
+  ): SupabaseClientLike {
     return {
       from() {
         throw new Error("table builder must not be used");
@@ -192,7 +217,9 @@ describe("SupabaseWithdrawalsRepository", () => {
     const badShapeRepo = new SupabaseWithdrawalsRepository(
       fakeRpcClient(async () => ({ data: "unexpected", error: null })),
     );
-    await expect(badShapeRepo.confirm("tk_secret_999", SAMPLE_SESSION_DIGEST)).rejects.toMatchObject({
+    await expect(
+      badShapeRepo.confirm("tk_secret_999", SAMPLE_SESSION_DIGEST),
+    ).rejects.toMatchObject({
       name: "RepositoryError",
       operation: "withdrawals.confirm",
     });
@@ -217,14 +244,16 @@ describe("SupabaseWithdrawalsRepository", () => {
 });
 
 describe("runWithdrawalPreview and runWithdrawalConfirm", () => {
-  function makeDeps(options: {
-    previewAttemptCount?: number;
-    signInAttemptCount?: number;
-    failThrottle?: boolean;
-    previewResult?: { ticket: string; batches: number; answers: number } | null;
-    confirmResult?: "removed" | "stale" | "invalid";
-    failConfirm?: boolean;
-  } = {}) {
+  function makeDeps(
+    options: {
+      previewAttemptCount?: number;
+      signInAttemptCount?: number;
+      failThrottle?: boolean;
+      previewResult?: { ticket: string; batches: number; answers: number } | null;
+      confirmResult?: "removed" | "stale" | "invalid";
+      failConfirm?: boolean;
+    } = {},
+  ) {
     const calls: string[] = [];
     const logs: string[] = [];
 

@@ -7,10 +7,7 @@ import { Button, linkButtonClasses } from "@/components/ui/button";
 import { Card, CardBody, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field, controlClasses } from "@/components/ui/field";
 import { RESEARCHER_HOME, RESEARCHER_SIGN_IN } from "@/lib/admin/routes";
-import {
-  confirmWithdrawalAction,
-  previewWithdrawalAction,
-} from "@/lib/admin/withdrawal-actions";
+import { confirmWithdrawalAction, previewWithdrawalAction } from "@/lib/admin/withdrawal-actions";
 import { normalizeReferenceCode, type WithdrawalPreviewRecord } from "@/schemas/withdrawal";
 
 import styles from "./withdrawals.module.css";
@@ -280,8 +277,8 @@ export function WithdrawalWorkflow() {
     <>
       <div ref={mainRegionRef} className={styles.stack}>
         <p className={styles.notice}>
-          Removal affects the study database and future exports. It cannot recall earlier
-          downloads, backups or published totals.
+          Removal affects the study database and future exports. It cannot recall earlier downloads,
+          backups or published totals.
         </p>
 
         {banner !== null ? (

@@ -147,7 +147,6 @@ export async function runWithdrawalConfirm(args: {
     deps: {
       attempts: args.deps.attempts,
       nowMs: args.deps.nowMs,
-      log: (line) => log(`reauth ${line}`),
     },
   });
 

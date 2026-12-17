@@ -95,10 +95,7 @@ vi.mock("@/lib/repositories/supabase", () => ({
 
 import { issueResearcherSession } from "@/lib/admin/session";
 import { RESEARCHER_REFUSAL_MESSAGE } from "@/lib/admin/guard";
-import {
-  confirmWithdrawalAction,
-  previewWithdrawalAction,
-} from "@/lib/admin/withdrawal-actions";
+import { confirmWithdrawalAction, previewWithdrawalAction } from "@/lib/admin/withdrawal-actions";
 import ResearcherWithdrawalsPage from "@/app/researcher/(protected)/withdrawals/page";
 
 const OPERATOR_SECRET = "withdraw-operator-key-01";
@@ -135,7 +132,9 @@ beforeEach(() => {
 describe("researcher withdrawal Server Actions", () => {
   it("fails closed on missing or cross-origin headers before reading session or DB", async () => {
     h.headersMap = new Map([["host", "sadino.example"]]);
-    expect(await previewWithdrawalAction({ referenceCode: "0123456789abcdef0123456789abcdef" })).toMatchObject({
+    expect(
+      await previewWithdrawalAction({ referenceCode: "0123456789abcdef0123456789abcdef" }),
+    ).toMatchObject({
       status: "forbidden",
     });
     expect(
@@ -148,7 +147,9 @@ describe("researcher withdrawal Server Actions", () => {
       ["host", "sadino.example"],
       ["sec-fetch-site", "cross-site"],
     ]);
-    expect(await previewWithdrawalAction({ referenceCode: "0123456789abcdef0123456789abcdef" })).toMatchObject({
+    expect(
+      await previewWithdrawalAction({ referenceCode: "0123456789abcdef0123456789abcdef" }),
+    ).toMatchObject({
       status: "forbidden",
     });
     expect(h.clientConstructions).toBe(0);
@@ -156,7 +157,9 @@ describe("researcher withdrawal Server Actions", () => {
 
   it("refuses unauthenticated requests before constructing any DB client", async () => {
     h.sessionCookie = undefined;
-    expect(await previewWithdrawalAction({ referenceCode: "0123456789abcdef0123456789abcdef" })).toEqual({
+    expect(
+      await previewWithdrawalAction({ referenceCode: "0123456789abcdef0123456789abcdef" }),
+    ).toEqual({
       status: "unauthorized",
       message: RESEARCHER_REFUSAL_MESSAGE,
     });
@@ -173,7 +176,9 @@ describe("researcher withdrawal Server Actions", () => {
     expect(await previewWithdrawalAction({ referenceCode: "not-hex" })).toMatchObject({
       status: "invalid_code",
     });
-    expect(await confirmWithdrawalAction({ ticket: "", credential: OPERATOR_SECRET })).toMatchObject({
+    expect(
+      await confirmWithdrawalAction({ ticket: "", credential: OPERATOR_SECRET }),
+    ).toMatchObject({
       status: "invalid",
     });
     expect(h.clientConstructions).toBe(0);
@@ -193,6 +198,14 @@ describe("researcher withdrawal Server Actions", () => {
     expect(h.previewCalls).toEqual([
       { code: "0123456789abcdef0123456789abcdef", digest: expectedDigest },
     ]);
+  });
+
+  it("rejects another researcher's valid key during confirmation", async () => {
+    const other = "second-operator-test-key";
+    h.adminEnv = { operatorSecrets: [OPERATOR_SECRET, other], sessionSecret: SESSION_SECRET };
+    const result = await confirmWithdrawalAction({ ticket: "tk_server_1", credential: other });
+    expect(result.status).toBe("reauth_failed");
+    expect(h.confirmCalls).toEqual([]);
   });
 
   it("reauthenticates without rotating session cookie and passes cookie digest to confirm_withdrawal", async () => {

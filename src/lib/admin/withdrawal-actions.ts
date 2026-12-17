@@ -142,7 +142,10 @@ export async function confirmWithdrawalAction(
   return runWithdrawalConfirm({
     input,
     sessionDigest: session.sessionDigest,
-    adminEnv: session.adminEnv,
+    adminEnv: {
+      ...session.adminEnv,
+      operatorSecrets: session.adminEnv.operatorSecrets.slice(session.ordinal - 1, session.ordinal),
+    },
     originKey,
     deps: {
       attempts,
@@ -162,8 +165,7 @@ async function tryRecordOperationalSignal(signal: OperationalSignal): Promise<vo
       {
         events: operationalEvents,
         webhookUrl: getOpsWebhookUrl(),
-        log: (message, error) =>
-          console.info(`[sadino:researcher-withdrawal] ${message}`, error),
+        log: (message, error) => console.info(`[sadino:researcher-withdrawal] ${message}`, error),
       },
       signal,
     );

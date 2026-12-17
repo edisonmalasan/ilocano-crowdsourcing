@@ -6,10 +6,7 @@ const h = vi.hoisted(() => ({
   previewCalls: [] as Array<{ referenceCode: string }>,
   confirmCalls: [] as Array<{ ticket: string; credential: string }>,
   previewBehaviour: { kind: "preview" } as
-    | { kind: "preview" }
-    | { kind: "not_found" }
-    | { kind: "throttled" }
-    | { kind: "hang" },
+    { kind: "preview" } | { kind: "not_found" } | { kind: "throttled" } | { kind: "hang" },
   confirmBehaviour: { kind: "removed" } as
     | { kind: "removed" }
     | { kind: "reauth_failed" }
@@ -89,9 +86,8 @@ vi.mock("@/lib/admin/withdrawal-actions", () => ({
 let mounted: Mounted | undefined;
 
 async function mountWorkflow(): Promise<Mounted> {
-  const { WithdrawalWorkflow } = await import(
-    "@/app/researcher/(protected)/withdrawals/withdrawal-workflow"
-  );
+  const { WithdrawalWorkflow } =
+    await import("@/app/researcher/(protected)/withdrawals/withdrawal-workflow");
   return mount(<WithdrawalWorkflow />);
 }
 
@@ -159,7 +155,9 @@ describe("WithdrawalWorkflow DOM behavior", () => {
 
     expect(h.confirmCalls).toEqual([]);
     expect(mounted.container.textContent).not.toContain("Affected records");
-    expect(document.activeElement).toBe(mounted.one<HTMLInputElement>('input[name="referenceCode"]'));
+    expect(document.activeElement).toBe(
+      mounted.one<HTMLInputElement>('input[name="referenceCode"]'),
+    );
   });
 
   it("opens accessible confirmation modal, supports Escape closing, and restores focus", async () => {
@@ -207,7 +205,9 @@ describe("WithdrawalWorkflow DOM behavior", () => {
     const pw = mounted.one<HTMLInputElement>('input[name="reauthCredential"]');
     expect(pw.value).toBe("");
     expect(pw.getAttribute("aria-invalid")).toBe("true");
-    expect(mounted.one('[role="dialog"]').textContent).toContain("That credential was not accepted.");
+    expect(mounted.one('[role="dialog"]').textContent).toContain(
+      "That credential was not accepted.",
+    );
 
     h.confirmBehaviour = { kind: "removed" };
     setInput(mounted, 'input[name="reauthCredential"]', "valid-key");
