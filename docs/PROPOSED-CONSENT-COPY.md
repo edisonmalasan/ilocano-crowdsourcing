@@ -4,7 +4,7 @@
 
 This is the consent text that appears in the approved design reference. It is kept here as a
 proposal only. The application still shows the repository's own data-use notice
-(`CONSENT_NOTICE` in `src/lib/validators/consent.ts`, version `2026-10-22-v2`), restyled in the
+(`CONSENT_NOTICE` in `src/lib/validators/consent.ts`, version `2026-12-18-v3`), restyled in the
 design's consent sheet. Using this text instead would require:
 
 1. filling every bracketed placeholder with confirmed facts,
@@ -44,13 +44,16 @@ are reported as totals.
 [RETENTION PERIOD], then deleted or kept only as anonymous totals.
 
 **Your choices**
-Taking part is voluntary and you can stop at any time by closing the page. Answers you have already
-submitted cannot be withdrawn, because they are anonymous.
+You can stop at any time. To withdraw saved answers, email sadino.thesis@gmail.com with your
+private reference code. One code covers all batches in a session. Save it before leaving.
+Email links your address to that session for the team. Removal affects the active database
+and future exports. The website cannot recall earlier copies, backups or published totals.
 
 **Risks**
-None expected beyond a few minutes of your time.
+Keep your code private. Anyone with it could request removal. If you lose it, the team may
+be unable to find your answers.
 
 **Questions**
-[RESEARCHER NAMES] · [CONTACT EMAIL]
+[RESEARCHER NAMES] · sadino.thesis@gmail.com
 Ethics approval no. [REC APPROVAL NO.]
 Data privacy contact: [DATA PRIVACY CONTACT]
