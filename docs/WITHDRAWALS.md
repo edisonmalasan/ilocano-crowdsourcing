@@ -41,3 +41,14 @@ The website cannot recall downloaded files, backups or published results. Its mi
 audit log cannot identify a removed attempt. Keep restores offline until the team can
 verify that withdrawn rows have been excluded under the approved recovery procedure.
 If reconciliation is impossible, do not resume collection or export from that restore.
+
+## Verify simultaneous requests locally
+
+The optional race test requires PostgreSQL server binaries (`initdb` and `pg_ctl`
+on PATH) and the Node package `pg@8` available through NODE_PATH. Use a private
+development machine. The script starts a temporary loopback-only cluster with
+trust authentication and synthetic data. It does not use the application's database.
+
+Run `node scripts/test-withdrawal-races.mjs`. The test holds the first withdrawal
+open until a replay, an independent confirmation and a late save are blocked. It
+checks their results after commit and verifies that no attempt or ticket remains.

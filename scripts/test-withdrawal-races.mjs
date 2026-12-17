@@ -91,30 +91,45 @@ try {
       digest,
     ])
   ).rows[0].preview;
+  const sibling = (
+    await db.query("select preview_withdrawal(withdrawal_reference($1),$2) as preview", [
+      owner,
+      digest,
+    ])
+  ).rows[0].preview;
+  assert.notEqual(ticket, sibling.ticket);
   const a = await connect("confirm-a"),
     b = await connect("confirm-b"),
+    other = await connect("confirm-other"),
     late = await connect("late-save");
-  const confirm = (c) =>
+  const confirm = (c, token = ticket) =>
     c
-      .query("select confirm_withdrawal($1,$2) as result", [ticket, digest])
+      .query("select confirm_withdrawal($1,$2) as result", [token, digest])
       .then((r) => r.rows[0].result);
   // Hold the successful transaction open until the other connections actually block.
   await a.query("begin");
   assert.equal(await confirm(a), "removed");
-  const pending = Promise.all([confirm(b), save(late, "D_2")]);
+  const pending = Promise.all([confirm(b), confirm(other, sibling.ticket), save(late, "D_2")]);
   pending.catch(() => {});
   const deadline = Date.now() + 10000;
   while (true) {
     const { rows } = await db.query(
-      "select count(*)::int as n from pg_stat_activity where application_name in ('confirm-b','late-save') and wait_event_type='Lock'",
+      "select count(*)::int as n from pg_stat_activity where application_name in ('confirm-b','confirm-other','late-save') and wait_event_type='Lock'",
     );
-    if (rows[0].n === 2) break;
-    assert(Date.now() < deadline, "Both competitors must block until commit");
+    if (rows[0].n === 3) break;
+    assert(Date.now() < deadline, "All competitors must block until commit");
     await new Promise((resolve) => setTimeout(resolve, 30));
   }
   await a.query("commit");
-  assert.deepEqual(await pending, ["invalid", "refused"]);
-  for (const table of ["validators", "validation_batches", "validations", "batch_entries"]) {
+  assert.deepEqual(await pending, ["invalid", "invalid", "refused"]);
+  for (const table of [
+    "validators",
+    "validation_batches",
+    "validations",
+    "batch_entries",
+    "withdrawal_references",
+    "withdrawal_tickets",
+  ]) {
     assert.equal((await db.query("select count(*)::int as n from " + table)).rows[0].n, 0, table);
   }
   console.log(
@@ -124,5 +139,5 @@ try {
   await Promise.allSettled(clients.map((c) => c.end()));
   if (started)
     await exec("pg_ctl", ["-D", data, "stop", "-m", "immediate", "-w"], { windowsHide: true });
-  await rm(root, { recursive: true, force: true });
+  await rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
 }

@@ -160,7 +160,7 @@ describe("withdrawal migration, consent 2026-12-18-v3, and RPC contract", () => 
     const filenames = (await readMigrations()).map((m) => m.filename);
     const idx = filenames.indexOf(MIGRATION);
     expect(idx).toBeGreaterThan(filenames.indexOf(PRIOR_MIGRATION));
-    expect(idx).toBe(filenames.length - 1);
+    expect(idx).toBeLessThan(filenames.indexOf("20261218235959_withdrawal_readiness.sql"));
 
     const emptyDb = await createTestDatabase();
     try {
@@ -538,8 +538,8 @@ describe("withdrawal migration, consent 2026-12-18-v3, and RPC contract", () => 
     const duplicatePreviewA = (await previewWithdrawal(codeA, SESSION_DIGEST_2))!;
 
     expect(await confirmWithdrawal(previewA.ticket, SESSION_DIGEST_1)).toBe("removed");
-    // Second independent ticket targeting the already-removed attempt returns 'stale'.
-    expect(await confirmWithdrawal(duplicatePreviewA.ticket, SESSION_DIGEST_2)).toBe("stale");
+    expect(await query(db, "select validator_id from public.withdrawal_tickets")).toEqual([]);
+    expect(await confirmWithdrawal(duplicatePreviewA.ticket, SESSION_DIGEST_2)).toBe("invalid");
 
     // Attempt A is completely gone across all tables; Attempt B and dataset are untouched.
     expect(await query(db, `select id from public.validators order by id`)).toEqual([
@@ -667,8 +667,8 @@ describe("withdrawal migration, consent 2026-12-18-v3, and RPC contract", () => 
     expect(await query(db, `select count(*)::int n from public.withdrawal_references`)).toEqual([
       { n: 1 },
     ]);
-    expect(await query(db, `select consumed_at from public.withdrawal_tickets`)).toEqual([
-      { consumed_at: null },
+    expect(await query(db, `select validator_id from public.withdrawal_tickets`)).toEqual([
+      { validator_id: ATTEMPT_A },
     ]);
     expect(await query(db, `select count(*)::int n from public.withdrawal_audit_events`)).toEqual(
       auditBefore,

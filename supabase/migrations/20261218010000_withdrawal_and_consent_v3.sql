@@ -68,7 +68,6 @@ create table public.withdrawal_tickets (
   expected_answers integer     not null,
   created_at       timestamptz not null default pg_catalog.clock_timestamp(),
   expires_at       timestamptz not null,
-  consumed_at      timestamptz,
 
   constraint withdrawal_tickets_hash_format
     check (ticket_hash ~ '^[0-9a-f]{64}$'),
@@ -1074,6 +1073,7 @@ begin
     );
     v_ticket_hash := pg_catalog.encode(pg_catalog.sha256(v_ticket::pg_catalog.bytea), 'hex');
 
+    delete from public.withdrawal_tickets where expires_at <= v_now;
     insert into public.withdrawal_tickets (
       ticket_hash,
       validator_id,
@@ -1144,40 +1144,30 @@ begin
 
   v_ticket_hash := pg_catalog.encode(pg_catalog.sha256(p_ticket::pg_catalog.bytea), 'hex');
 
-  select *
-    into v_ticket
-    from public.withdrawal_tickets wt
-   where wt.ticket_hash = v_ticket_hash
-     for update;
-
+  -- Take the attempt lock before locking any tickets. Two independent previews
+  -- must never hold each other's ticket while trying to remove the same attempt.
+  select * into v_ticket from public.withdrawal_tickets
+   where ticket_hash = v_ticket_hash and session_digest = p_session_digest;
   if not found then
     insert into public.withdrawal_audit_events (occurred_at, action, outcome)
     values (v_now, 'confirm_withdrawal', 'invalid');
     return 'invalid';
   end if;
 
-  if v_ticket.session_digest is distinct from p_session_digest then
-    insert into public.withdrawal_audit_events (occurred_at, action, outcome)
-    values (v_now, 'confirm_withdrawal', 'invalid');
-    return 'invalid';
-  end if;
-
-  if v_ticket.consumed_at is not null then
-    insert into public.withdrawal_audit_events (occurred_at, action, outcome)
-    values (v_now, 'confirm_withdrawal', 'invalid');
-    return 'invalid';
-  end if;
-
-  -- Serialize against concurrent saves, allocation, renewal, consent, and sibling confirmations.
   perform pg_catalog.pg_advisory_xact_lock(
     pg_catalog.hashtextextended('sadino:attempt:' || v_ticket.validator_id, 0)
   );
+  delete from public.withdrawal_tickets
+   where ticket_hash = v_ticket_hash and session_digest = p_session_digest
+   returning * into v_ticket;
+  if not found then
+    insert into public.withdrawal_audit_events (occurred_at, action, outcome)
+    values (pg_catalog.clock_timestamp(), 'confirm_withdrawal', 'invalid');
+    return 'invalid';
+  end if;
 
+  v_now := pg_catalog.clock_timestamp();
   if v_ticket.expires_at <= v_now then
-    update public.withdrawal_tickets
-       set consumed_at = v_now
-     where ticket_hash = v_ticket_hash;
-
     insert into public.withdrawal_audit_events (occurred_at, action, outcome)
     values (v_now, 'confirm_withdrawal', 'stale');
     return 'stale';
@@ -1189,10 +1179,6 @@ begin
       for update;
 
   if not found then
-    update public.withdrawal_tickets
-       set consumed_at = v_now
-     where ticket_hash = v_ticket_hash;
-
     insert into public.withdrawal_audit_events (occurred_at, action, outcome)
     values (v_now, 'confirm_withdrawal', 'stale');
     return 'stale';
@@ -1209,10 +1195,6 @@ begin
    where val.validator_id = v_ticket.validator_id;
 
   if v_batches <> v_ticket.expected_batches or v_answers <> v_ticket.expected_answers then
-    update public.withdrawal_tickets
-       set consumed_at = v_now
-     where ticket_hash = v_ticket_hash;
-
     insert into public.withdrawal_audit_events (occurred_at, action, outcome)
     values (v_now, 'confirm_withdrawal', 'stale');
     return 'stale';
@@ -1227,9 +1209,7 @@ begin
   delete from public.validation_sessions where validator_id = v_ticket.validator_id;
   delete from public.validators where id = v_ticket.validator_id;
 
-  update public.withdrawal_tickets
-     set consumed_at = v_now
-   where ticket_hash = v_ticket_hash;
+  delete from public.withdrawal_tickets where validator_id = v_ticket.validator_id;
 
   insert into public.withdrawal_audit_events (occurred_at, action, outcome)
   values (v_now, 'confirm_withdrawal', 'removed');
