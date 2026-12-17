@@ -30,7 +30,7 @@ beforeEach(async () => {
   );
   await query(
     db,
-    `insert into validators(id,ilocano_proficiency,consent_version,consent_accepted_at,total_validations) values($1,'fluent','2026-12-18-v3',now(),1)`,
+    `insert into validators(id,ilocano_proficiency,consent_version,consent_accepted_at,total_validations) values($1,'fluent','2026-12-18-v4',now(),1)`,
     [owner],
   );
   await query(db, `select start_validation_batch_v2($1,$2,5,1800,now())`, [owner, batch]);
@@ -117,7 +117,7 @@ it("clears all progression and leases, preserves dataset rows, and permits a fre
   ).toEqual([]);
   await query(
     db,
-    `insert into validators(id,ilocano_proficiency,consent_version,consent_accepted_at) values($1,'fluent','2026-12-18-v3',now())`,
+    `insert into validators(id,ilocano_proficiency,consent_version,consent_accepted_at) values($1,'fluent','2026-12-18-v4',now())`,
     [owner],
   );
   const rows = await query<{ result: { entry: { id: string }; total: number } }>(
