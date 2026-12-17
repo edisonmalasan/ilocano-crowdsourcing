@@ -1,12 +1,29 @@
 "use client";
 
-import { useEffect, useId, useRef } from "react";
+import { Fragment, useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
 
-import { CONSENT_AGREEMENT_LABEL, CONSENT_NOTICE } from "@/lib/validators/consent";
+import {
+  CONSENT_AGREEMENT_LABEL,
+  CONSENT_NOTICE,
+  CONSENT_NOTICE_LABELS,
+} from "@/lib/validators/consent";
+import { WITHDRAWAL_EMAIL } from "@/lib/validators/withdrawal-copy";
 
-/** The three labelled paragraphs of the versioned data-use notice, in their stored order. */
-const NOTICE_LABELS = ["The purpose.", "Who uses it.", "Your choice."] as const;
+export function renderTextWithStudyEmail(text: string, linkClassName?: string) {
+  const parts = text.split(WITHDRAWAL_EMAIL);
+  if (parts.length === 1) return text;
+  return parts.map((part, index) => (
+    <Fragment key={index}>
+      {part}
+      {index < parts.length - 1 ? (
+        <a href={`mailto:${WITHDRAWAL_EMAIL}`} className={linkClassName}>
+          {WITHDRAWAL_EMAIL}
+        </a>
+      ) : null}
+    </Fragment>
+  ));
+}
 
 export interface ConsentSheetProps {
   readonly open: boolean;
@@ -98,13 +115,14 @@ export function ConsentSheet({
       >
         <div className="sd-shead">
           <h2 id={titleId}>{heading}</h2>
+          <p className="sd-org">Saint Louis University · Sadino thesis · Ages 18+</p>
         </div>
         <div className="sd-sbody" tabIndex={0}>
           <ul className="sd-cl">
             {CONSENT_NOTICE.map((paragraph, index) => (
               <li key={paragraph}>
-                <b>{NOTICE_LABELS[index]}</b>
-                {paragraph}
+                <b>{CONSENT_NOTICE_LABELS[index]}</b>
+                {renderTextWithStudyEmail(paragraph)}
               </li>
             ))}
             <li>

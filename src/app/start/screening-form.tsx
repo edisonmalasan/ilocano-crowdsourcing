@@ -1,12 +1,13 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useId, useRef, useState, useTransition } from "react";
+import { useId, useRef, useState, useSyncExternalStore, useTransition } from "react";
 
 import { CONSENT_NOTICE_VERSION } from "@/lib/validators/consent";
 
 import { ConsentSheet } from "@/components/night/consent-sheet";
 import { LevelChoices } from "@/components/night/level-choices";
+import { WithdrawalSheet } from "@/components/validation/withdrawal-reference";
 import type { InterfaceLocale } from "@/lib/domain/locale";
 import { PROFICIENCY_LABEL_KEYS, translatorFor } from "@/lib/i18n/copy";
 import {
@@ -43,9 +44,16 @@ export function ScreeningForm({ locale }: ScreeningFormProps) {
   const compactStatementId = useId();
   const submitErrorId = useId();
   const consentTrigger = useRef<HTMLButtonElement>(null);
+  const withdrawalTrigger = useRef<HTMLButtonElement>(null);
   const [consentOpen, setConsentOpen] = useState(false);
+  const [withdrawalOpen, setWithdrawalOpen] = useState(false);
   const [consentChecked, setConsentChecked] = useState(false);
   const [consentError, setConsentError] = useState<string | null>(null);
+  const holdsAttempt = useSyncExternalStore(
+    () => () => {},
+    () => readStoredValidatorId() !== null,
+    () => false,
+  );
   const inFlight = useRef(false);
   const [selection, setSelection] = useState<IlocanoProficiency | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -249,6 +257,20 @@ export function ScreeningForm({ locale }: ScreeningFormProps) {
               {notice}
             </p>
           ) : null}
+          {holdsAttempt ? (
+            <div className="sd-renewal-decline">
+              <button
+                ref={withdrawalTrigger}
+                type="button"
+                className="sd-lnk"
+                aria-haspopup="dialog"
+                disabled={isPending}
+                onClick={() => setWithdrawalOpen(true)}
+              >
+                {t("consent.declineViewCode")}
+              </button>
+            </div>
+          ) : null}
         </div>
       </form>
 
@@ -258,6 +280,12 @@ export function ScreeningForm({ locale }: ScreeningFormProps) {
         returnFocusTo={consentTrigger}
         heading={t("consent.sheet.title")}
         closeLabel={t("consent.sheet.close")}
+      />
+      <WithdrawalSheet
+        open={withdrawalOpen}
+        onClose={() => setWithdrawalOpen(false)}
+        returnFocusTo={withdrawalTrigger}
+        onEndSession={() => router.push("/")}
       />
     </>
   );

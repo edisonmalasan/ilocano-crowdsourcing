@@ -1,6 +1,8 @@
+import { act } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { FinishedBatch, FINISH_HREF } from "@/app/validate/[batchId]/finished-batch";
+import { CONSENT_AGREEMENT_LABEL } from "@/lib/validators/consent";
 import { translatorFor } from "@/lib/i18n/copy";
 
 import { batchIdFromAddress } from "./support/batch-address";
@@ -114,6 +116,10 @@ vi.mock("@/lib/validation/start-validation-actions", () => ({
     if (h.hold !== null) return h.hold.promise;
     return h.result;
   }),
+}));
+
+vi.mock("@/lib/validators/withdrawal-actions", () => ({
+  getWithdrawalReferenceAction: vi.fn(async () => ({ status: "not_available" })),
 }));
 
 /**
@@ -769,6 +775,27 @@ describe("consent-required continue", () => {
     expect(view.one<HTMLAnchorElement>('a[href="/start"]').textContent).toBe(t("consent.cta"));
     expect(h.clears).toBe(0);
     expect(h.pushes).toEqual([]);
+    expect(finishControl().disabled).toBe(false);
+    expect(view.container.textContent).toContain("18 or older");
+    expect(view.container.textContent).toContain(CONSENT_AGREEMENT_LABEL);
+    expect(view.all('a[href="mailto:sadino.thesis@gmail.com"]').length).toBeGreaterThanOrEqual(1);
+
+    const readNoticeBtn = view
+      .all("button")
+      .find((btn) => btn.textContent === t("consent.readNotice")) as HTMLButtonElement;
+    await view.pressAndSettle(readNoticeBtn);
+    expect(document.querySelector('[role="dialog"]')).toBeTruthy();
+    await act(async () => {
+      document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape" }));
+    });
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
+
+    const declineBtn = view
+      .all("button")
+      .find((btn) => btn.textContent === t("consent.decline")) as HTMLButtonElement;
+    await view.pressAndSettle(declineBtn);
+    expect(view.container.textContent).toContain(t("consent.declined.referenceBelow"));
+    expect(h.clears).toBe(0);
     expect(finishControl().disabled).toBe(false);
   });
 });

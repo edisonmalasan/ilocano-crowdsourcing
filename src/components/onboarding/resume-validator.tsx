@@ -160,6 +160,7 @@ export function LandingAction({ locale, onlyWhenResumable = false, fallback }: L
               Withdrawal info
             </button>
           </div>
+          <p className="sd-fine">{t("consent.age")}</p>
           {message ? (
             <p className="sd-alert" role="alert">
               {message}

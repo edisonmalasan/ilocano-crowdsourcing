@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 
+import { ConsentRequired } from "@/components/onboarding/consent-required";
 import { StageScreen } from "@/components/night/stage-screen";
 import { StatusScreen } from "@/components/night/status-screen";
 import type { InterfaceLocale } from "@/lib/domain/locale";
@@ -222,16 +223,12 @@ export function StartBatch({ locale }: StartBatchProps) {
 
   if (phase.kind === "consent_required") {
     return (
-      <StatusScreen
-        heading="h2"
-        title={t("consent.heading")}
-        body={t("consent.onward")}
-        action={
-          <Link href="/start" className="sd-cta sd-cta-link">
-            {t("consent.cta")}
-          </Link>
-        }
-      />
+      <>
+        <StageScreen screen="status" scene="hero" />
+        <div className="sd-main">
+          <ConsentRequired headingLevel="h2" onDeclineEndSession={() => router.push("/")} />
+        </div>
+      </>
     );
   }
 

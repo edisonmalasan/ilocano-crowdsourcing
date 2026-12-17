@@ -37,6 +37,7 @@ export const ENGLISH_COPY = {
   "status.screeningRequired.title": "Start a new attempt.",
   "status.notFound.kicker": "Error 404",
   "consent.sheet.title": "How your data will be used",
+  "consent.sheet.subtitle": "Saint Louis University · Sadino thesis · Ages 18+",
   "consent.sheet.close": "Close",
 
   "resume.checking": "Checking…",
@@ -222,6 +223,16 @@ export const ENGLISH_COPY = {
   "consent.onward":
     "Read the data-use notice and agree before continuing. Your current attempt and earlier responses remain unchanged.",
   "consent.cta": "Review and agree",
+  "consent.age": "You must be an adult aged 18 or older to take part.",
+  "consent.readNotice": "Read research consent notice",
+  "consent.decline": "Decline renewal",
+  "consent.declineViewCode": "Decline and view withdrawal code",
+  "consent.declined.heading": "Renewal declined",
+  "consent.declined.body":
+    "You did not agree to the updated notice, so no new batches or answers will be recorded. Your earlier responses and existing withdrawal reference remain intact.",
+  "consent.declined.referenceBelow":
+    "Your existing private withdrawal reference is shown below, and you can press Finish whenever you are ready.",
+  "consent.declined.endSession": "End session",
 } as const;
 export type CopyKey = keyof typeof ENGLISH_COPY;
 export type Copy = Record<CopyKey, string>;

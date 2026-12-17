@@ -196,3 +196,12 @@ describe("LA-2 — a recognised validator is navigated onward", () => {
     // would pass.
   });
 });
+
+describe("welcome back age requirement", () => {
+  it("shows the 18+ age requirement alongside Welcome back controls", () => {
+    view.unmount();
+    view = mount(<LandingAction locale={EN} fallback={<div>fallback</div>} />);
+    expect(view.container.textContent).toContain("Welcome back.");
+    expect(view.container.textContent).toContain("18 or older");
+  });
+});
