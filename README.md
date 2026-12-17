@@ -205,6 +205,9 @@ caching — in practice `no-cache, must-revalidate`, because Next.js replaces th
 researcher area is marked publicly cacheable, and every reuse re-runs the guard rather than
 replaying a stored decision.
 
+Only development mode (`pnpm run dev`) allows `'unsafe-eval'` in `script-src` so React can
+reconstruct stack traces for debugging.
+
 ## Documentation
 
 | Document                                                                             | What it is for                                                                                                                 |
