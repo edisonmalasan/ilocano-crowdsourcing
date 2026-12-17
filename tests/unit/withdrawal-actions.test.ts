@@ -154,6 +154,20 @@ describe("runGetWithdrawalReference", () => {
 });
 
 describe("getWithdrawalReferenceAction wrapper", () => {
+  it("keeps unexpected database errors out of logs", async () => {
+    getServerEnv.mockReturnValue({});
+    createWithdrawalReferenceRepository.mockReturnValue({
+      getForValidator: vi.fn().mockRejectedValue(new Error(VALID_ATTEMPT + REFERENCE_CODE)),
+    });
+    expect(await getWithdrawalReferenceAction({ activeAttemptId: VALID_ATTEMPT })).toEqual({
+      status: "failed",
+      reason: "persistence",
+    });
+    const logged = vi.mocked(console.error).mock.calls.flat().map(String).join(" ");
+    expect(logged).not.toContain(VALID_ATTEMPT);
+    expect(logged).not.toContain(REFERENCE_CODE);
+  });
+
   it("reports not_configured when database env is missing without building repositories", async () => {
     getServerEnv.mockImplementation(() => {
       throw new FakeServerEnvError("SUPABASE_URL is not set");

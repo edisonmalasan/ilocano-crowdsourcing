@@ -13,10 +13,6 @@ import {
   type WithdrawalReferenceResult,
 } from "./withdrawal-actions-core";
 
-function logForOperator(message: string, error: unknown): void {
-  console.error(`[sadino:withdrawal] ${message}`, error);
-}
-
 /**
  * Server Action retrieving the private 32-hex withdrawal reference for the
  * browser's current participation attempt via the service-only `withdrawal_reference` RPC.
@@ -42,10 +38,10 @@ export async function getWithdrawalReferenceAction(
     );
   } catch (error) {
     if (error instanceof ServerEnvError) {
-      logForOperator("withdrawal reference requested with no database configured", error);
+      console.error("[sadino:withdrawal] database configuration unavailable");
       return { status: "failed", reason: "not_configured" };
     }
-    logForOperator("withdrawal reference lookup failed before reaching the service", error);
+    console.error("[sadino:withdrawal] reference lookup failed");
     return { status: "failed", reason: "persistence" };
   }
 }

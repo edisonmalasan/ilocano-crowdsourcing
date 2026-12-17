@@ -290,16 +290,16 @@ export function WithdrawalSheet({
       if (cancelled) return;
       setState({ kind: "loading" });
       setCopyStatus("idle");
-      if (onBeforeLookupRef.current !== undefined) {
-        await onBeforeLookupRef.current();
-        if (cancelled) return;
-      }
-      const stored = readStoredValidatorId();
-      if (stored === null) {
-        setState({ kind: "not_available" });
-        return;
-      }
       try {
+        if (onBeforeLookupRef.current !== undefined) {
+          await onBeforeLookupRef.current();
+          if (cancelled) return;
+        }
+        const stored = readStoredValidatorId();
+        if (stored === null) {
+          setState({ kind: "not_available" });
+          return;
+        }
         const result = await getWithdrawalReferenceAction({ activeAttemptId: stored });
         if (cancelled) return;
         if (result.status === "ready") {
