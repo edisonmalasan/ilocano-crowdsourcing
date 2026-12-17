@@ -70,9 +70,18 @@ try {
     batch = "BAT_" + hex(16),
     digest = hex(32);
   await db.query(
-    "insert into validators(id,ilocano_proficiency,consent_version,consent_accepted_at) values ($1,'fluent','2026-12-18-v4',now())",
+    "insert into validators(id,ilocano_proficiency,consent_version,consent_accepted_at) values ($1,'fluent','2026-12-18-v3',now())",
     [owner],
   );
+  const retry = await connect("renew-retry");
+  const renew = (client) =>
+    client.query("select record_attempt_consent_v2($1,'2026-12-18-v4',now()) as status", [owner]);
+  const receipts = await Promise.all([renew(db), renew(retry)]);
+  for (const receipt of receipts) assert.equal(receipt.rows[0].status, "accepted");
+  assert.deepEqual((await db.query("select consent_version from consent_history")).rows, [
+    { consent_version: "2026-12-18-v3" },
+  ]);
+  console.log("PASS: concurrent renewals preserved one previous receipt");
   await db.query(
     "insert into dataset_entries(id,category,instruction,source_payload) select 'D_'||n,'destination_only','Fixture sentence.','{}' from generate_series(1,2) n",
   );
@@ -124,6 +133,7 @@ try {
   assert.deepEqual(await pending, ["invalid", "invalid", "refused"]);
   for (const table of [
     "validators",
+    "consent_history",
     "validation_batches",
     "validations",
     "batch_entries",

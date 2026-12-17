@@ -12,12 +12,16 @@ Pause collection for the coordinated release. Apply the v4 migration followed by
 website. Keep collection paused if either step fails. Repair forward rather than
 using the manual reset script or downgrading the notice.
 
-An older receipt stays current on its attempt until the participant agrees again.
+An older receipt stays on its attempt but cannot authorize new responses.
 Renewal preserves the previous version and timestamp in restricted history.
 Never backfill consent. Receipts already overwritten before migration cannot be
 reconstructed. Confirmed withdrawal removes the attempt and its history.
 Use disposable data to check renewal, retries, blocked stale writes, code access
 without renewed agreement and withdrawal before reopening collection.
+
+The manual progress reset does not clear consent history. It can leave receipts
+without their original attempts. Do not use it to process withdrawals. Use the
+researcher withdrawal workflow while the participant's reference is available.
 
 ## Withdrawal references (18 December 2026)
 
