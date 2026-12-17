@@ -199,6 +199,7 @@ describe("LA-2 — a recognised validator is navigated onward", () => {
 
 describe("welcome back age requirement", () => {
   it("shows the 18+ age requirement alongside Welcome back controls", () => {
+    // WEAKNESS: Text in the DOM can still be clipped or hidden by responsive styles.
     view.unmount();
     view = mount(<LandingAction locale={EN} fallback={<div>fallback</div>} />);
     expect(view.container.textContent).toContain("Welcome back.");

@@ -1569,6 +1569,9 @@ html[data-lite] .sd-onboarding-panel {
   outline: 2px solid var(--color-ink-a90);
   outline-offset: 3px;
 }
+.s-welcome .sd-stage:has(.sd-onboarding) .sd-top {
+  position: static;
+}
 .sd-renewal-decline {
   display: flex;
   align-items: flex-start;

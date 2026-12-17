@@ -260,6 +260,7 @@ describe("legacy attempt agreement", () => {
     expect(h.enroll).toEqual([{ ilocanoProficiency: "basic", ...agreement }]);
   });
   it("lets an existing attempt decline on /start and view its withdrawal reference without reconsenting", async () => {
+    // WEAKNESS: The mocked reference lookup cannot verify database access for a stale receipt.
     view.unmount();
     h.stored = "VAL_0123456789abcdef0123456789abcdef";
     view = mount(<ScreeningForm locale="en" />);
