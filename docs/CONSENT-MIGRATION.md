@@ -1,6 +1,17 @@
 # Consent and research-translation rollouts
 
-## Current restoration (owner clarification, 2026-10-22)
+## Withdrawal references (18 December 2026)
+
+The matching application and forward database migrations require notice
+`2026-12-18-v3`. Preserve old receipts during rollout. Require a fresh agreement
+before further participation under the revised terms. Never backfill acceptance.
+Pause collection for the migration and application change. Verify
+`withdrawal_readiness_v1()` returns `sadino-withdrawal-v1` using service access.
+Check consent, a partial batch, continuation and removal with disposable fixtures
+before rollout. See [Handling a withdrawal](WITHDRAWALS.md) for limits on earlier
+exports, mailbox access and backup recovery.
+
+## Translation restoration (owner clarification, 2026-10-22)
 
 The owner clarified that only WEBSITE localization should be removed. Optional
 RESEARCH translations and pooled completion are restored with the forward migration
