@@ -8,12 +8,11 @@
  * `img-src`, `font-src`, `connect-src`, `form-action`,
  * `frame-ancestors`, `base-uri`, `object-src` — with the exact source
  * lists, while the five existing headers and the researcher block stay
- * byte-identical. Two negative pins (no `unsafe-eval`, no wildcard
- * source) fail on the two weakenings a regression would most plausibly
- * introduce.
+ * byte-identical. Wildcard sources are forbidden, and only development
+ * permits `unsafe-eval` for React debugging.
  */
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import nextConfig from "../../next.config";
 
@@ -65,11 +64,23 @@ describe("the enforced Content Security Policy", () => {
     }
   });
 
-  it("permits no unsafe-eval in any directive", async () => {
-    const headers = await globalHeaders();
-    const policy = headers.find((header) => header.key === "Content-Security-Policy")?.value ?? "";
-    expect(policy).not.toContain("unsafe-eval");
-  });
+  it.each(["development", "production", "test", undefined])(
+    "limits React eval to development (NODE_ENV=%s)",
+    async (mode) => {
+      vi.stubEnv("NODE_ENV", mode);
+      try {
+        const headers = await globalHeaders();
+        const policy = headers.find((header) => header.key === "Content-Security-Policy")?.value;
+        expect(policy).toBe(
+          mode === "development"
+            ? EXPECTED_POLICY.replace("script-src 'self'", "script-src 'self' 'unsafe-eval'")
+            : EXPECTED_POLICY,
+        );
+      } finally {
+        vi.unstubAllEnvs();
+      }
+    },
+  );
 
   it("permits no wildcard or scheme-wide source in any directive", async () => {
     const headers = await globalHeaders();
