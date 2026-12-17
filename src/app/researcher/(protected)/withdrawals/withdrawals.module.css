@@ -1,0 +1,183 @@
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.notice {
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-alert);
+  background: var(--color-paper-sunken);
+  padding: 1rem 1.25rem;
+  color: var(--color-ink-muted);
+  font-size: var(--text-small);
+  line-height: 1.5;
+}
+
+.banner {
+  border-radius: var(--radius-alert);
+  border: 1px solid var(--color-line);
+  padding: 1rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.bannerSuccess {
+  border-color: var(--color-status-ok);
+  background: var(--color-status-ok-tint);
+  color: var(--color-ink);
+}
+
+.bannerAlert {
+  border-color: var(--color-status-alert);
+  background: var(--color-status-alert-tint);
+  color: var(--color-ink);
+}
+
+.bannerTitle {
+  font-size: var(--text-body);
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
+.bannerBody {
+  font-size: var(--text-small);
+  line-height: 1.5;
+  color: var(--color-ink-muted);
+}
+
+.metricsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+@media (max-width: 400px) {
+  .metricsGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.metricCard {
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-paper-sunken);
+  padding: 1rem 1.25rem;
+}
+
+.metricLabel {
+  font-size: var(--text-small);
+  color: var(--color-ink-muted);
+}
+
+.metricValue {
+  margin-top: 0.25rem;
+  font-family: var(--font-sans);
+  font-size: var(--text-title);
+  line-height: 1.1;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.actionRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.dialogBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: var(--color-scrim-solid);
+}
+
+.dialogPanel {
+  width: 100%;
+  max-width: 32rem;
+  max-height: calc(100vh - 2rem);
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  border-radius: var(--radius-panel);
+  border: 1px solid var(--color-line);
+  background: var(--color-panel-solid);
+  box-shadow: var(--shadow-panel);
+  padding: 1.5rem;
+  color: var(--color-ink);
+  animation: dialog-enter var(--duration-sheet) var(--ease-out);
+}
+
+.dialogHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.875rem;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.dialogTitle {
+  font-size: var(--text-heading);
+  line-height: 1.2;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.dialogClose {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--color-line);
+  background: var(--color-paper-inset);
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  font-weight: 600;
+}
+
+.dialogClose:disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.dialogBody {
+  margin-top: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.dialogWarning {
+  border: 1px solid var(--color-status-alert);
+  border-radius: var(--radius-alert);
+  background: var(--color-status-alert-tint);
+  padding: 0.875rem 1rem;
+  font-size: var(--text-small);
+  line-height: 1.5;
+  color: var(--color-ink);
+}
+
+@keyframes dialog-enter {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialogPanel {
+    animation: none;
+  }
+}

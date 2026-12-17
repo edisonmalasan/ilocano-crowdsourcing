@@ -3,7 +3,8 @@
 import { useRouter } from "next/navigation";
 
 import { StageScreen } from "@/components/night/stage-screen";
-import { useState, useSyncExternalStore, useTransition, type ReactNode } from "react";
+import { WithdrawalSheet } from "@/components/validation/withdrawal-reference";
+import { useRef, useState, useSyncExternalStore, useTransition, type ReactNode } from "react";
 
 import type { InterfaceLocale } from "@/lib/domain/locale";
 import { translatorFor } from "@/lib/i18n/copy";
@@ -65,6 +66,9 @@ export function LandingAction({ locale, onlyWhenResumable = false, fallback }: L
   const router = useRouter();
   const [message, setMessage] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  const [withdrawalOpen, setWithdrawalOpen] = useState(false);
+  const [ended, setEnded] = useState(false);
+  const withdrawalTriggerRef = useRef<HTMLButtonElement>(null);
   // Whether this browser holds an attempt in the current session. Read through
   // the hydration-safe external-store API rather than in an effect: an effect
   // `setState` trips the cascading-render rule, while this lints and
@@ -123,7 +127,8 @@ export function LandingAction({ locale, onlyWhenResumable = false, fallback }: L
     });
   }
 
-  if (fallback !== undefined && !holdsAttempt && message === null) return <>{fallback}</>;
+  if (fallback !== undefined && (!holdsAttempt || ended) && message === null)
+    return <>{fallback}</>;
 
   if (fallback !== undefined) {
     return (
@@ -144,6 +149,16 @@ export function LandingAction({ locale, onlyWhenResumable = false, fallback }: L
             >
               {isPending ? t("resume.checking") : t("landing.cta.continue")}
             </button>
+            <button
+              ref={withdrawalTriggerRef}
+              type="button"
+              className="sd-ghost"
+              aria-haspopup="dialog"
+              disabled={isPending}
+              onClick={() => setWithdrawalOpen(true)}
+            >
+              Withdrawal info
+            </button>
           </div>
           {message ? (
             <p className="sd-alert" role="alert">
@@ -151,6 +166,12 @@ export function LandingAction({ locale, onlyWhenResumable = false, fallback }: L
             </p>
           ) : null}
         </div>
+        <WithdrawalSheet
+          open={withdrawalOpen}
+          onClose={() => setWithdrawalOpen(false)}
+          returnFocusTo={withdrawalTriggerRef}
+          onEndSession={() => setEnded(true)}
+        />
       </>
     );
   }

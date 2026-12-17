@@ -6,6 +6,9 @@ import { readResearcherSessionCookie } from "@/lib/admin/cookie";
 import { getAdminEnv } from "@/lib/admin/env";
 import { resolveResearcherAccess } from "@/lib/admin/guard";
 
+import { ResearcherSidebar } from "./researcher-sidebar";
+import styles from "./researcher-sidebar.module.css";
+
 /**
  * The authorization boundary for the researcher area.
  *
@@ -62,5 +65,10 @@ export default async function ProtectedResearcherLayout({
   // exists.
   if (access.status === "refused") forbidden();
 
-  return children;
+  return (
+    <div className={styles.shell}>
+      <ResearcherSidebar />
+      <div className={styles.content}>{children}</div>
+    </div>
+  );
 }

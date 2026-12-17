@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useTransition } from "react";
+import { useRef, useTransition, type ReactNode } from "react";
 
 import { signOutAction } from "@/lib/admin/actions";
 import { Button } from "@/components/ui/button";
@@ -20,7 +20,7 @@ import { Button } from "@/components/ui/button";
  * control whose behaviour depends on timing, and `tests/dom/researcher-sign-in.test.tsx` asserts the
  * single request rather than assuming it.
  */
-export function SignOutButton() {
+export function SignOutButton({ className, icon }: { className?: string; icon?: ReactNode }) {
   const [isPending, startTransition] = useTransition();
   const inFlight = useRef(false);
 
@@ -52,8 +52,15 @@ export function SignOutButton() {
   }
 
   return (
-    <Button type="button" variant="secondary" onClick={handleClick} disabled={isPending}>
-      {isPending ? "Signing out…" : "Sign out"}
+    <Button
+      type="button"
+      variant="secondary"
+      className={className}
+      onClick={handleClick}
+      disabled={isPending}
+    >
+      {icon}
+      <span>{isPending ? "Signing out…" : "Sign out"}</span>
     </Button>
   );
 }

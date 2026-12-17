@@ -7,6 +7,7 @@ import { StageScreen } from "@/components/night/stage-screen";
 import { ThankYouRoute } from "@/components/night/thank-you-route";
 import { StatusScreen } from "@/components/night/status-screen";
 import { ValidationSkeleton } from "@/components/validation/validation-skeleton";
+import { WithdrawalReferenceCard } from "@/components/validation/withdrawal-reference";
 import type { InterfaceLocale } from "@/lib/domain/locale";
 import { translatorFor } from "@/lib/i18n/copy";
 import type {
@@ -168,6 +169,7 @@ function OwnedSessionGateRequest({
             <h2>{t("validate.finished.label")}</h2>
           </div>
           <FinishedBatch locale={locale} />
+          <WithdrawalReferenceCard ready={true} />
         </div>
       </>
     );

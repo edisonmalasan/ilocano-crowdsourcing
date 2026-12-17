@@ -131,7 +131,7 @@ function createRecordingDependencies(over: RecordingOptions = {}): Recording {
         createdAt: NOW_ISO,
         lastActiveAt: NOW_ISO,
         totalValidations: 0,
-        consentVersion: "2026-10-22-v2",
+        consentVersion: "2026-12-18-v3",
         consentAcceptedAt: NOW_ISO,
       }),
     },

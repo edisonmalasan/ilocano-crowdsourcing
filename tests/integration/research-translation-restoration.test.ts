@@ -1,6 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { CONSENT_NOTICE_VERSION } from "@/lib/validators/consent";
-import { applyMigrations, applyMigrationsUntil, applyMigrationByName } from "./support/migrations";
+import { applyMigrationsUntil, applyMigrationByName } from "./support/migrations";
 import {
   asRole,
   createTestDatabase,
@@ -11,8 +10,9 @@ import {
 } from "./support/pglite";
 
 const MIGRATION = "20261022110000_restore_optional_research_translations.sql";
+const RESTORED_CONSENT_VERSION = "2026-10-22-v2";
 let db: TestDatabase;
-async function seed(target = db, version: string = CONSENT_NOTICE_VERSION) {
+async function seed(target = db, version: string = RESTORED_CONSENT_VERSION) {
   await query(
     target,
     `insert into public.validators(id,ilocano_proficiency,consent_version,consent_accepted_at) values ('VAL_a','fluent',$1,'2026-10-21T00:00:00Z')`,
@@ -33,7 +33,7 @@ async function seed(target = db, version: string = CONSENT_NOTICE_VERSION) {
 }
 beforeAll(async () => {
   db = await createTestDatabase();
-  await applyMigrations(db);
+  await applyMigrationsUntil(db, "20261218010000_withdrawal_and_consent_v3.sql");
 }, 120000);
 afterAll(async () => {
   await closeTestDatabase(db);
@@ -104,16 +104,16 @@ describe("precise research translation restoration", () => {
       query(db, `select public.record_attempt_consent_v2('VAL_a','2026-10-21-v1',now())`),
     ).rejects.toThrow("consent_required");
     await query(db, `select public.record_attempt_consent_v2('VAL_a',$1,'2026-10-22T01:00:00Z')`, [
-      CONSENT_NOTICE_VERSION,
+      RESTORED_CONSENT_VERSION,
     ]);
     await query(db, `select public.record_attempt_consent_v2('VAL_a',$1,'2026-10-22T02:00:00Z')`, [
-      CONSENT_NOTICE_VERSION,
+      RESTORED_CONSENT_VERSION,
     ]);
     const [profile] = await query<{ consent_version: string; accepted: string }>(
       db,
       `select consent_version,consent_accepted_at::text accepted from public.validators`,
     );
-    expect(profile!.consent_version).toBe(CONSENT_NOTICE_VERSION);
+    expect(profile!.consent_version).toBe(RESTORED_CONSENT_VERSION);
     expect(profile!.accepted).toContain("01:00:00");
     expect(
       await query(
@@ -175,7 +175,7 @@ describe("precise research translation restoration", () => {
   it("keeps all new RPCs privileged and public research reads denied", async () => {
     await seed();
     const calls = [
-      `select public.record_attempt_consent_v2('VAL_a','${CONSENT_NOTICE_VERSION}',now())`,
+      `select public.record_attempt_consent_v2('VAL_a','${RESTORED_CONSENT_VERSION}',now())`,
       `select * from public.allocate_validation_batch_v5('VAL_a','B_new',5,300,now())`,
       `select * from public.submit_validation_response_v3('R_1','B_1','D_1','correct_natural',null,null,null,now())`,
     ];

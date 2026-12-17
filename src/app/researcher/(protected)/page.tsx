@@ -1,6 +1,5 @@
 import { Suspense } from "react";
 
-import { SignOutButton } from "@/app/researcher/sign-out-button";
 import {
   DashboardSkeleton,
   OperationalSkeleton,
@@ -51,11 +50,8 @@ export default async function ResearcherDashboardPage() {
     createSupabaseRepositories();
 
   return (
-    <main id="main" className="mx-auto w-full max-w-3xl px-5 py-12 sm:px-8">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-title">Researcher dashboard</h1>
-        <SignOutButton />
-      </div>
+    <main id="main" tabIndex={-1} className="mx-auto w-full max-w-5xl px-5 py-8 sm:px-8 sm:py-12">
+      <h1 className="text-title mb-6">Researcher dashboard</h1>
 
       <Suspense fallback={<DashboardSkeleton />}>
         <DashboardContent repositories={{ entries: datasetEntries, validations, validators }} />

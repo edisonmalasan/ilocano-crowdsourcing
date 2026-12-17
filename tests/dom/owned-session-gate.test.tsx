@@ -63,6 +63,10 @@ vi.mock("@/lib/validation/start-validation-actions", () => ({
   requestStartValidationAction: vi.fn(async () => ({ status: "failed", reason: "persistence" })),
 }));
 
+vi.mock("@/lib/validators/withdrawal-actions", () => ({
+  getWithdrawalReferenceAction: vi.fn(async () => ({ status: "not_available" })),
+}));
+
 function presenting(): ValidationSessionOutcome {
   return {
     status: "presenting",

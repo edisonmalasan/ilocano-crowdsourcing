@@ -20,9 +20,7 @@ it("skips CI and preview builds without production credentials", async () => {
   expect(request).not.toHaveBeenCalled();
 });
 it("requires the exact readiness contract", async () => {
-  const request = vi
-    .fn()
-    .mockResolvedValue(new Response(JSON.stringify("sadino-start-v2-transit-arrays-v1")));
+  const request = vi.fn().mockResolvedValue(new Response(JSON.stringify("sadino-withdrawal-v1")));
   expect(
     await checkAllocationReadiness(
       {
@@ -33,4 +31,7 @@ it("requires the exact readiness contract", async () => {
       request,
     ),
   ).toEqual({ skipped: false });
+  expect(request.mock.calls[0][0]).toBe(
+    "https://fixture.invalid/rest/v1/rpc/withdrawal_readiness_v1",
+  );
 });

@@ -1,0 +1,7 @@
+# Withdrawal implementation
+
+- [x] Add service-only database functions and version consent. Verify authorization, pooled coverage, transaction rollback and competing writes on disposable data.
+- [x] Display the reference for saved attempts and update consent. Test continuation, reload, clipboard failure and Finish.
+- [x] Add protected preview and confirmation with throttling and reauthentication. Test stale previews, replay, failure and cancellation.
+- [x] Adapt the protected sidebar and verify keyboard, mobile and desktop behavior.
+- [x] Update participant and operator documents. Inspect Word XML, review integrated changes and run repository checks before release.

@@ -29,6 +29,7 @@ export type { RepositoryErrorOptions, RepositoryOperation } from "./errors";
 export type { DatasetEntriesRepository } from "./dataset-entries-repository";
 export type { EntryReservationsRepository } from "./entry-reservations-repository";
 export type { ValidatorsRepository } from "./validators-repository";
+export type { WithdrawalReferenceRepository } from "./withdrawal-reference-repository";
 export type {
   ValidationsRepository,
   SubmitResponseInput,
@@ -41,5 +42,6 @@ export type {
 } from "./batches-repository";
 export type { SignInAttemptsRepository } from "./sign-in-attempts-repository";
 export type { OperationalEventsRepository } from "./operational-repository";
+export type { WithdrawalsRepository } from "./withdrawals-repository";
 
 export type { IsoDateTimeString, ListDatasetEntriesOptions } from "./types";

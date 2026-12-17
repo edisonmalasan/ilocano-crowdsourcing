@@ -46,6 +46,7 @@ export type RepositoryOperation =
   | "dataset_entries.import"
   | "validators.insert"
   | "validators.acceptConsent"
+  | "validators.withdrawalReference"
   | "validators.findById"
   | "validators.listByIds"
   | "validators.listAllIds"
@@ -72,7 +73,9 @@ export type RepositoryOperation =
   | "operational_events.prune"
   | "operational_alerts.record"
   | "operational_alerts.has"
-  | "operational_alerts.list";
+  | "operational_alerts.list"
+  | "withdrawals.preview"
+  | "withdrawals.confirm";
 
 export interface RepositoryErrorOptions {
   /** The original failure, preserved for diagnostics. Never re-wrapped into a bare message. */

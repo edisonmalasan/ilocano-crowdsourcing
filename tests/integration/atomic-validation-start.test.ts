@@ -36,7 +36,7 @@ beforeEach(async () => {
   await truncateAll(db);
   await query(
     db,
-    `insert into validators(id,ilocano_proficiency,consent_version,consent_accepted_at) select x,'fluent','2026-10-22-v2',now() from unnest($1::text[]) x`,
+    `insert into validators(id,ilocano_proficiency,consent_version,consent_accepted_at) select x,'fluent','2026-12-18-v3',now() from unnest($1::text[]) x`,
     [[a, b]],
   );
   await query(
