@@ -1,5 +1,24 @@
 # Consent and research-translation rollouts
 
+## Electronic consent for ICF v1.2
+
+Notice `2026-12-18-v4` describes the online agreement proposed in the ICF draft.
+Confirm the approved wording, retention period and electronic consent procedure
+with SLU-REC before release. The draft does not establish approval.
+
+Pause collection for the coordinated release. Apply the v4 migration followed by
+`20261219020000_consent_readiness.sql`. Check that the service role receives
+`sadino-consent-v4` from `consent_readiness_v4()` before deploying the matching
+website. Keep collection paused if either step fails. Repair forward rather than
+using the manual reset script or downgrading the notice.
+
+An older receipt stays current on its attempt until the participant agrees again.
+Renewal preserves the previous version and timestamp in restricted history.
+Never backfill consent. Receipts already overwritten before migration cannot be
+reconstructed. Confirmed withdrawal removes the attempt and its history.
+Use disposable data to check renewal, retries, blocked stale writes, code access
+without renewed agreement and withdrawal before reopening collection.
+
 ## Withdrawal references (18 December 2026)
 
 The matching application and forward database migrations require notice

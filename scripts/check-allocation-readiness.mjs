@@ -4,7 +4,7 @@ export async function checkAllocationReadiness(env = process.env, request = fetc
   if (env.VERCEL_ENV !== "production") return { skipped: true };
   if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY)
     throw new Error("Allocation readiness credentials are not configured");
-  const response = await request(`${env.SUPABASE_URL}/rest/v1/rpc/withdrawal_readiness_v1`, {
+  const response = await request(`${env.SUPABASE_URL}/rest/v1/rpc/consent_readiness_v4`, {
     method: "POST",
     headers: {
       apikey: env.SUPABASE_SERVICE_ROLE_KEY,
@@ -14,9 +14,9 @@ export async function checkAllocationReadiness(env = process.env, request = fetc
     body: "{}",
     signal: AbortSignal.timeout(15000),
   });
-  if (!response.ok || (await response.json()) !== "sadino-withdrawal-v1")
+  if (!response.ok || (await response.json()) !== "sadino-consent-v4")
     throw new Error(
-      "Withdrawal or allocation schema is not ready. Verify forward migrations before deploying.",
+      "Consent, withdrawal or allocation schema is not ready. Verify forward migrations before deploying.",
     );
   return { skipped: false };
 }

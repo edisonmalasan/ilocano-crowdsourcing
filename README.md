@@ -111,7 +111,7 @@ sentence) stays disabled until the answer is valid. The consent agreement (a che
 screens; the Agree and start control on compact screens) and the "How your data will be used"
 notice live on `/start`, with the notice shown in a focus-trapped consent sheet. The interface asks
 participants to confirm they are 18 or older; the server records only the notice version
-(`2026-12-18-v3`) and acceptance timestamp, not the age confirmation itself.
+(`2026-12-18-v4`) and acceptance timestamp, not the age confirmation itself. Before resuming, participants with an earlier notice must agree again. They can still retrieve a withdrawal code for saved answers without agreeing. See the [electronic consent rollout](docs/CONSENT-MIGRATION.md).
 
 Save your private reference code before leaving. One code covers every batch in the same
 attempt. To withdraw those answers, email sadino.thesis@gmail.com with the code. This links
@@ -157,7 +157,7 @@ supersedes contradictory historical OpenSpec documents.
   keyed digest of the connection origin in a separate security table, never the raw address in
   research data.
 - **Consent is explicit and attempt-scoped.** The server records the notice version
-  (`2026-12-18-v3`) and acceptance timestamp. Old attempts are never silently consented. The
+  (`2026-12-18-v4`) and acceptance timestamp. Old attempts are never silently consented. The
   interface is English-only, independently of the optional research translation fields.
 - **The researcher area is server-authoritative.** Authorization is enforced in a layout on the
   server; refusals are real 403 responses, not rendered pages.
