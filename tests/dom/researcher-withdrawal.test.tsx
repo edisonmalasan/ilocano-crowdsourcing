@@ -119,8 +119,9 @@ describe("WithdrawalWorkflow DOM behavior", () => {
     expect(h.previewCalls).toEqual([]);
     const input = mounted.one<HTMLInputElement>('input[name="referenceCode"]');
     expect(input.getAttribute("aria-invalid")).toBe("true");
-    const errorEl = mounted.one<HTMLElement>(`#${input.getAttribute("aria-describedby")}`);
-    expect(errorEl.textContent).toContain("32-character hexadecimal");
+    const descriptions = input.getAttribute("aria-describedby")?.split(/\s+/);
+    const messages = descriptions?.map((id) => mounted.one<HTMLElement>(`#${id}`).textContent);
+    expect(messages).toContainEqual(expect.stringContaining("32-character hexadecimal"));
   });
 
   it("enforces single-flight latch on lookup submission", async () => {
