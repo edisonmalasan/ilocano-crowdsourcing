@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { SignInAttemptsRepository } from "@/lib/repositories";
+import type { SignInAttemptsRepository, WithdrawalsRepository } from "@/lib/repositories";
 import { createAdminSupabaseClient, type AdminSupabaseClient } from "@/lib/supabase/admin";
 
 import type { FilterHandleLike, SupabaseClientLike, TableHandleLike } from "./client";
@@ -13,6 +13,7 @@ import { SupabaseValidationsRepository } from "./validations";
 import { SupabaseValidatorsRepository } from "./validators";
 import { SupabaseValidationStartRepository } from "./validation-start";
 import { SupabaseSecurityRepository } from "./security";
+import { SupabaseWithdrawalsRepository } from "./withdrawals";
 
 /**
  * Constructs the five Supabase-backed repositories over the privileged client.
@@ -194,6 +195,18 @@ export function createSignInAttemptsRepository(
   admin: AdminSupabaseClient = createAdminSupabaseClient(),
 ): SignInAttemptsRepository {
   return new SupabaseSignInAttemptsRepository(asNarrowClient(admin));
+}
+
+/**
+ * The repository the researcher withdrawal surface uses, and nothing else.
+ *
+ * Separated from {@link createSupabaseRepositories} for the same reason as
+ * {@link createSignInAttemptsRepository}: public validator routes cannot name or construct it.
+ */
+export function createWithdrawalsRepository(
+  admin: AdminSupabaseClient = createAdminSupabaseClient(),
+): WithdrawalsRepository {
+  return new SupabaseWithdrawalsRepository(asNarrowClient(admin));
 }
 
 export type SupabaseRepositories = ReturnType<typeof createSupabaseRepositories>;

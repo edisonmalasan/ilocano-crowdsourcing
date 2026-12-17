@@ -41,5 +41,6 @@ export type {
 } from "./batches-repository";
 export type { SignInAttemptsRepository } from "./sign-in-attempts-repository";
 export type { OperationalEventsRepository } from "./operational-repository";
+export type { WithdrawalsRepository } from "./withdrawals-repository";
 
 export type { IsoDateTimeString, ListDatasetEntriesOptions } from "./types";

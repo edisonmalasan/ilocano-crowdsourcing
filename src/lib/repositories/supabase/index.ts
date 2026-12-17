@@ -28,11 +28,13 @@ export { SupabaseDatasetEntriesRepository } from "./dataset-entries";
 export { SupabaseEntryReservationsRepository } from "./entry-reservations";
 export { SupabaseOperationalEventsRepository } from "./operational-events";
 export { SupabaseSignInAttemptsRepository } from "./sign-in-attempts";
+export { SupabaseWithdrawalsRepository } from "./withdrawals";
 export { SupabaseValidatorsRepository } from "./validators";
 export { SupabaseValidationsRepository } from "./validations";
 export {
   createValidationStartRepository,
   createSignInAttemptsRepository,
+  createWithdrawalsRepository,
   createSupabaseRepositories,
   type SupabaseRepositories,
 } from "./factory";
@@ -44,4 +46,5 @@ export {
   SIGN_IN_ATTEMPTS_OPERATIONS,
   VALIDATIONS_OPERATIONS,
   VALIDATORS_OPERATIONS,
+  WITHDRAWALS_OPERATIONS,
 } from "./operations";

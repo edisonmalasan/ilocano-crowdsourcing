@@ -9,6 +9,7 @@ import type {
   SignInAttemptsRepository,
   ValidationsRepository,
   ValidatorsRepository,
+  WithdrawalsRepository,
 } from "@/lib/repositories";
 
 /**
@@ -168,3 +169,8 @@ export const OPERATIONAL_OPERATIONS = {
   recordDispatch: "operational_alerts.record",
   pruneBefore: "operational_events.prune",
 } as const satisfies Record<keyof OperationalEventsRepository, RepositoryOperation>;
+
+export const WITHDRAWALS_OPERATIONS = {
+  preview: "withdrawals.preview",
+  confirm: "withdrawals.confirm",
+} as const satisfies Record<keyof WithdrawalsRepository, RepositoryOperation>;

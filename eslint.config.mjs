@@ -54,6 +54,8 @@ const PRIVILEGED_SPECIFIERS = [
   // The route guard and the cookie helpers, which pull `next/headers` and the env contract.
   "@/lib/admin/guard",
   "@/lib/admin/cookie",
+  "@/lib/admin/require-access",
+  "@/lib/admin/same-origin",
   // The sign-in DECISION. Server-side because it reads the environment and constructs no client of
   // its own — `actions.ts` is the only module allowed to pass it a repository.
   //
@@ -65,6 +67,7 @@ const PRIVILEGED_SPECIFIERS = [
   // marker that only fires if the module is actually reached, and one structural test scanned for it
   // by hand.
   "@/lib/admin/signin-core",
+  "@/lib/admin/withdrawal-core",
   // NOTE: `@/lib/admin/actions` is deliberately ABSENT from this list. It is the Server Action
   // boundary, and a client component importing it is the supported and intended shape — that is how
   // the sign-in form reaches a decision it is not allowed to make. Listing it would make the

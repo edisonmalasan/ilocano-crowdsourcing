@@ -27,6 +27,9 @@ export const RESEARCHER_SIGN_IN = "/researcher/sign-in";
 /** Where a signed researcher downloads the research export as one dated ZIP. */
 export const RESEARCHER_EXPORT = "/researcher/export";
 
+/** Where a signed researcher previews and confirms participant withdrawal requests. */
+export const RESEARCHER_WITHDRAWALS = "/researcher/withdrawals";
+
 /**
  * The cookie's path scope.
  *
