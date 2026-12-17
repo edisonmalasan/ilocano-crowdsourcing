@@ -3,11 +3,14 @@
 A research web application for crowdsourced validation of a synthetic Ilocano local-navigation
 dataset.
 
-Anonymous validators explicitly agree to research data use, screen themselves for Ilocano proficiency,
-receive a coverage-aware batch of dataset entries, judge each entry, and supply a correction when
-the judgment calls for one. They can then translate into English, Filipino, both, or skip.
-A protected researcher area reports coverage, inspects
-disagreements, and exports the research data. Nothing in the public flow identifies a participant.
+Anonymous validators explicitly agree to research data use through the consent sheet, screen
+themselves for Ilocano proficiency, receive a coverage-aware batch of up to five dataset entries,
+judge each entry, and supply a correction when the judgment calls for one. For an evaluable
+judgment, they can optionally add an English or Filipino translation (or both) before continuing,
+or leave both empty to skip translation. The web interface uses the Night design system. A
+protected researcher area reports coverage, inspects disagreements, and exports the research data.
+After signing in, use the researcher sidebar to open Overview, Entries, Withdrawals or Exports.
+On phones, open the navigation drawer with the menu button.
 
 | Field              | Value                                                                                                    |
 | ------------------ | -------------------------------------------------------------------------------------------------------- |
@@ -16,8 +19,8 @@ disagreements, and exports the research data. Nothing in the public flow identif
 | Stack              | Next.js 16.3.6 (App Router), React 19.2.8, TypeScript 5.9.3, Tailwind CSS v4, Zod 4, Supabase PostgreSQL |
 | Toolchain          | Node.js `>=24 <27`, pnpm `12.6.0`                                                                        |
 | Roadmap phase      | Phases 1-7 closed and archived; Phase 8's first slice (research export) complete; Phase 9 underway       |
-| Specs in force     | 29 capabilities, 156 requirements, 535 scenarios (`openspec/specs/`)                                     |
-| Test suite         | 113 unit files (1940 tests), 12 DOM files (165 tests), 20 integration files (321 tests)                  |
+| Specs in force     | 29 capabilities, 156 requirements, 549 scenarios (`openspec/specs/`)                                     |
+| Test suite         | 143 unit and DOM files (2,386 tests), 27 integration files (368 tests)                                   |
 | Research readiness | **NOT READY for Phase 11 distribution** — two operator-side gaps, see [Known gaps](#known-gaps)          |
 
 The consent/schema deployment procedure is [docs/CONSENT-MIGRATION.md](docs/CONSENT-MIGRATION.md).
@@ -97,24 +100,38 @@ The public sequence is fixed and is specified in `openspec/specs/`:
 
 ```
 landing  →  screening and explicit consent  →  anonymous validator setup
-          →  batch of entries
+          →  coverage-aware batch of up to five entries
           →  per-entry judgment  →  correction (when required)
+          →  optional translation (Add translation)  →  Next / Finish
           →  batch completion  →  continue, or finish the attempt
 ```
 
-| Route                            | Role                                                                                                            |
-| -------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `/`                              | Landing page. No identifier, no counters, no research content                                                   |
-| `/start`                         | Ilocano proficiency screening and explicit research-use consent                                                 |
-| `/ready`                         | Enrollment confirmation. Renders no identifier, no proficiency, no timestamps                                   |
-| `/validate`                      | Batch orchestration: resumes an interrupted batch or allocates a new one, then renders the first entry in place |
-| `/validate/[batchId]`            | The validation screen: one sentence, one judgment, conditional correction                                       |
-| `/researcher/sign-in`            | Researcher sign-in                                                                                              |
-| `/researcher`                    | Protected dashboard: coverage, diagnostics, operational panel                                                   |
-| `/researcher/entries/[id]`       | Protected per-entry review                                                                                      |
-| `/researcher/export`             | Protected ZIP download of the research export                                                                   |
-| `POST /api/validation-responses` | Validation response persistence                                                                                 |
-| `POST /api/ops-beacon`           | Retry-exhaustion beacon (records a digest, never the raw identifier)                                            |
+Judgment is choose-then-Next: selecting a rating only selects it, and Next (Finish on the last
+sentence) stays disabled until the answer is valid. The consent agreement (a checkbox on wider
+screens; the Agree and start control on compact screens) and the "How your data will be used"
+notice live on `/start`, with the notice shown in a focus-trapped consent sheet. The interface asks
+participants to confirm they are 18 or older; the server records only the notice version
+(`2026-12-18-v3`) and acceptance timestamp, not the age confirmation itself.
+
+Save your private reference code before leaving. One code covers every batch in the same
+attempt. To withdraw those answers, email sadino.thesis@gmail.com with the code. This links
+your address to the attempt for the team handling your request. Researchers can review and
+confirm removal under [Withdrawals](docs/WITHDRAWALS.md).
+
+| Route                            | Role                                                                                                               |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `/`                              | Landing page. No identifier, no counters, no research content                                                      |
+| `/start`                         | Ilocano proficiency screening and explicit research-use consent                                                    |
+| `/ready`                         | Enrollment confirmation. Renders no identifier, no proficiency, no timestamps                                      |
+| `/validate`                      | Batch orchestration: resumes an interrupted batch or allocates a new one, then renders the first entry in place    |
+| `/validate/[batchId]`            | The validation screen: one sentence, choose-then-Next judgment, conditional correction, optional translation boxes |
+| `/researcher/sign-in`            | Researcher sign-in                                                                                                 |
+| `/researcher`                    | Protected dashboard: coverage, diagnostics, operational panel                                                      |
+| `/researcher/entries/[id]`       | Protected per-entry review                                                                                         |
+| `/researcher/withdrawals`        | Protected exact reference lookup, count preview and reauthenticated removal of one attempt                         |
+| `/researcher/export`             | Protected ZIP download of the research export                                                                      |
+| `POST /api/validation-responses` | Validation response persistence                                                                                    |
+| `POST /api/ops-beacon`           | Retry-exhaustion beacon (records a digest, never the raw identifier)                                               |
 
 ### The rules that are enforced in code
 
@@ -127,18 +144,21 @@ supersedes contradictory historical OpenSpec documents.
 - **Collection completion is pooled.** Stored responses collectively provide a valid judgment
   with any required non-blank correction, an English translation, and a Filipino translation.
   These may come from different responses. Disagreements still require researcher review.
-- **Research translations are optional per response.** Choose English, Filipino, or both, or
-  use Skip translation to save the judgment and advance. Chosen blank translations are refused.
-  Cannot-evaluate responses carry neither language. Translations refer to the corrected sentence
-  when a correction is required; they never modify the synthetic source.
+- **Research translations are optional per response.** "Add translation" reveals optional English
+  and Filipino boxes; whichever are filled are saved with the judgment (English, Filipino, or
+  both), and leaving both blank is the skip outcome. Explicitly chosen blank translations are
+  refused. Cannot-evaluate responses carry neither language. Translations refer to the validated
+  sentence (the correction where one is required); they never modify the synthetic source.
 - **An attempt is the unit of participation, not a person.** The attempt identifier is minted
   server-side, held in session-scoped browser storage, and is never presented, counted, or exported
   as evidence of a distinct human being.
 - **No identifying information is collected.** No name, email, student ID, phone number, or
-  address. No fingerprinting, no trackers, no person counts.
-- **Consent is explicit and attempt-scoped.** The server records the notice version and acceptance
-  timestamp. Old attempts are never silently consented. The interface is English-only, independently
-  of the optional research translation fields.
+  address. No fingerprinting, no trackers, no person counts. Rate limiting keeps only a short-lived
+  keyed digest of the connection origin in a separate security table, never the raw address in
+  research data.
+- **Consent is explicit and attempt-scoped.** The server records the notice version
+  (`2026-12-18-v3`) and acceptance timestamp. Old attempts are never silently consented. The
+  interface is English-only, independently of the optional research translation fields.
 - **The researcher area is server-authoritative.** Authorization is enforced in a layout on the
   server; refusals are real 403 responses, not rendered pages.
 
@@ -150,7 +170,7 @@ Transit Mode, Origin + Destination, Origin + Destination + Transit Mode, Complex
 Expressions, Double Transit Mode).
 
 It is protected by content hash, not by convention. The expected SHA-256
-(`57fbe5ae686523ad8529a98147c7b027a9d2b16e0f669e70f3783bd27e59649b`) is asserted by
+(`bc8db9057f6a610d70281712848a5e73f282e2d2f5c813f8084ff576b7558f7e`) is asserted by
 `tests/integration/immutable-dataset.test.ts`, which runs in its own CI job, and the file is
 excluded from the formatter because a reformat must never change it.
 
@@ -161,7 +181,7 @@ immutable synthetic dataset
       → dataset import (canonical dataset entries)
       → informed consent, anonymous screening and attempt setup
       → coverage-aware batch allocation (server-authoritative)
-      → per-entry validation, conditional correction
+      → per-entry validation, conditional correction, optional translation
       → persisted responses
       → researcher review and adjudication
       → validated dataset export
@@ -187,17 +207,21 @@ replaying a stored decision.
 
 ## Documentation
 
-| Document                                                                             | What it is for                                                                                                                |
-| ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
-| [`docs/CONTEXT.md`](docs/CONTEXT.md)                                                 | **Start here.** A map of the repository: what lives where, and where to look for the thing you want to change                 |
-| [`docs/ROADMAP.md`](docs/ROADMAP.md)                                                 | The progress ledger: project status, archived-change table, blockers, and the readiness verdict with the evidence behind it   |
-| [`docs/DESIGN-SYSTEM.md`](docs/DESIGN-SYSTEM.md)                                     | The Night design system: tokens, the list of reversed neo-brutalist directives, rating-card structure, accessibility contract |
-| [`docs/PRODUCTION-DEPLOYMENT-CHECKLIST.md`](docs/PRODUCTION-DEPLOYMENT-CHECKLIST.md) | The owner-run deployment and Phase 11 operations checklist                                                                    |
-| [`AGENTS.md`](AGENTS.md)                                                             | Durable engineering rules for humans and agents working in this repository                                                    |
-| [`openspec/specs/`](openspec/specs)                                                  | The behavioral source of truth: 29 capabilities of requirements and scenarios                                                 |
-| [`openspec/changes/`](openspec/changes)                                              | Change artifacts. `archive/` holds the 55 completed changes                                                                   |
-| [`supabase/migrations/README.md`](supabase/migrations/README.md)                     | Migration rules, and why one migration refuses rather than repairs                                                            |
-| [`data/`](data)                                                                      | The immutable synthetic dataset                                                                                               |
+| Document                                                                             | What it is for                                                                                                                 |
+| ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| [`docs/CONTEXT.md`](docs/CONTEXT.md)                                                 | **Start here.** A map of the repository: what lives where, and where to look for the thing you want to change                  |
+| [`docs/ROADMAP.md`](docs/ROADMAP.md)                                                 | The progress ledger: project status, archived-change table, blockers, and the readiness verdict with the evidence behind it    |
+| [`docs/DESIGN-SYSTEM.md`](docs/DESIGN-SYSTEM.md)                                     | The Night design system: tokens, the list of reversed neo-brutalist directives, rating-card structure, accessibility contract  |
+| [`docs/PERFORMANCE-AND-RESILIENCE.md`](docs/PERFORMANCE-AND-RESILIENCE.md)           | How the Night interface behaves across slow and fast networks, weak and strong devices, and accessibility needs                |
+| [`docs/PROPOSED-CONSENT-COPY.md`](docs/PROPOSED-CONSENT-COPY.md)                     | Proposed plain-language consent-sheet copy. **NOT WIRED**: needs placeholders filled, REC/adviser sign-off, and a version bump |
+| [`docs/SECURITY-HARDENING.md`](docs/SECURITY-HARDENING.md)                           | Public validation security controls: input limits, request-size limits, pacing, and deployment notes                           |
+| [`docs/TRANSIT-NORMALIZATION.md`](docs/TRANSIT-NORMALIZATION.md)                     | Transit-mode array normalization and the manual validation-progress reset script                                               |
+| [`docs/PRODUCTION-DEPLOYMENT-CHECKLIST.md`](docs/PRODUCTION-DEPLOYMENT-CHECKLIST.md) | The owner-run deployment and Phase 11 operations checklist                                                                     |
+| [`AGENTS.md`](AGENTS.md)                                                             | Durable engineering rules for humans and agents working in this repository                                                     |
+| [`openspec/specs/`](openspec/specs)                                                  | The behavioral source of truth: 29 capabilities of requirements and scenarios                                                  |
+| [`openspec/changes/`](openspec/changes)                                              | Change artifacts. `archive/` holds the 56 completed changes                                                                    |
+| [`supabase/migrations/README.md`](supabase/migrations/README.md)                     | Migration rules, and why one migration refuses rather than repairs                                                             |
+| [`data/`](data)                                                                      | The immutable synthetic dataset                                                                                                |
 
 ## How changes are made
 
