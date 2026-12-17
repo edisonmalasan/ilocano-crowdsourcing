@@ -18,6 +18,7 @@ import { runSubmitResponse } from "@/lib/validation/submit-response-core";
 import { createSaveQueue } from "@/lib/validation/save-queue";
 import type { SubmitValidationResult } from "@/lib/validation/validation-actions-core";
 import type { AnonymousValidatorId } from "@/schemas/validator";
+import { CONSENT_NOTICE_VERSION } from "@/lib/validators/consent";
 
 vi.mock("server-only", () => ({}));
 
@@ -26,7 +27,7 @@ class FakeConfigurationFailure extends Error {}
 const VALID_ENROLL = {
   ilocanoProficiency: "fluent",
   consentAccepted: true,
-  consentVersion: "2026-10-22-v2",
+  consentVersion: CONSENT_NOTICE_VERSION,
 };
 const STORED_PROFILE = {
   id: "VAL_a81d92c1",

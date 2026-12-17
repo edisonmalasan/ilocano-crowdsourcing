@@ -122,6 +122,10 @@ vi.mock("@/lib/validation/start-validation-actions", () => ({
   requestStartValidationAction: vi.fn(async () => ({ status: "failed", reason: "persistence" })),
 }));
 
+vi.mock("@/lib/validators/withdrawal-actions", () => ({
+  getWithdrawalReferenceAction: vi.fn(async () => ({ status: "not_available" })),
+}));
+
 vi.mock("@/lib/validators/browser-identity", () => ({
   readStoredValidatorId: vi.fn(() => "VAL_a81d92c1a81d92c1a81d92c1a81d92c1"),
   writeStoredValidatorId: vi.fn(() => {}),

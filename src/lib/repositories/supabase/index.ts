@@ -31,8 +31,10 @@ export { SupabaseSignInAttemptsRepository } from "./sign-in-attempts";
 export { SupabaseWithdrawalsRepository } from "./withdrawals";
 export { SupabaseValidatorsRepository } from "./validators";
 export { SupabaseValidationsRepository } from "./validations";
+export { SupabaseWithdrawalReferenceRepository } from "./withdrawal-reference";
 export {
   createValidationStartRepository,
+  createWithdrawalReferenceRepository,
   createSignInAttemptsRepository,
   createWithdrawalsRepository,
   createSupabaseRepositories,

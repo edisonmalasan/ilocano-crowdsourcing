@@ -29,6 +29,7 @@ export type { RepositoryErrorOptions, RepositoryOperation } from "./errors";
 export type { DatasetEntriesRepository } from "./dataset-entries-repository";
 export type { EntryReservationsRepository } from "./entry-reservations-repository";
 export type { ValidatorsRepository } from "./validators-repository";
+export type { WithdrawalReferenceRepository } from "./withdrawal-reference-repository";
 export type {
   ValidationsRepository,
   SubmitResponseInput,

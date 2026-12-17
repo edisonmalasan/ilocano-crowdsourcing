@@ -46,6 +46,7 @@ export type RepositoryOperation =
   | "dataset_entries.import"
   | "validators.insert"
   | "validators.acceptConsent"
+  | "validators.withdrawalReference"
   | "validators.findById"
   | "validators.listByIds"
   | "validators.listAllIds"

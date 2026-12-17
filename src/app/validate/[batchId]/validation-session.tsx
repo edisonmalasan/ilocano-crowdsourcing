@@ -32,11 +32,16 @@ import { readStoredValidatorId } from "@/lib/validators/browser-identity";
 import type { ValidationResponseInput } from "@/schemas/validation";
 import type { AllocatedEntry } from "@/schemas/batch";
 
-import { FinishedBatch } from "./finished-batch";
+import { FinishedBatch, FINISH_HREF } from "./finished-batch";
 import { isTranslatedEffort, type EffortKind } from "@/lib/validation/effort";
 import { EntryForm } from "@/components/validation/entry-form";
 import { ThankYouRoute } from "@/components/night/thank-you-route";
 import { ProgressRow } from "@/components/validation/progress-row";
+import {
+  WithdrawalReferenceCard,
+  WithdrawalSheet,
+  WithdrawalTriggerButton,
+} from "@/components/validation/withdrawal-reference";
 import type { ValidationFormProps } from "./validation-form";
 
 /**
@@ -226,6 +231,8 @@ export function ValidationSessionRunner({ locale, initial }: ValidationSessionRu
   const [prefetchAttempt, setPrefetchAttempt] = useState(0);
   /** Effort kind of each completed sentence by 1-based position (progress colour, nudge, final line). */
   const [effort, setEffort] = useState<ReadonlyMap<number, EffortKind>>(new Map());
+  const [withdrawalOpen, setWithdrawalOpen] = useState(false);
+  const withdrawalTriggerRef = useRef<HTMLButtonElement>(null);
 
   /**
    * Grace and failure timers for one wait. Keyed on the wait id and cleaned up with it, so an
@@ -602,6 +609,7 @@ export function ValidationSessionRunner({ locale, initial }: ValidationSessionRu
               until the checkpoint proves every placement stored.
             */}
               <FinishedBatch locale={locale} gate={{ complete: gateComplete }} />
+              <WithdrawalReferenceCard ready={gateComplete} activeAttemptId={activeAttemptId} />
             </div>
           </>
         )}
@@ -677,6 +685,10 @@ export function ValidationSessionRunner({ locale, initial }: ValidationSessionRu
       <div className={takeover ? "hidden" : "contents"}>
         {/* The container and the progress row persist across sentences; only the form is keyed. */}
         <div className="sd-main">
+          <WithdrawalTriggerButton
+            buttonRef={withdrawalTriggerRef}
+            onClick={() => setWithdrawalOpen(true)}
+          />
           <ProgressRow
             locale={locale}
             position={view.position}
@@ -694,6 +706,21 @@ export function ValidationSessionRunner({ locale, initial }: ValidationSessionRu
           />
         </div>
       </div>
+      <WithdrawalSheet
+        open={phase === "answering" && withdrawalOpen}
+        onClose={() => setWithdrawalOpen(false)}
+        returnFocusTo={withdrawalTriggerRef}
+        hasUnsaved={unsavedItem !== null}
+        onBeforeLookup={async () => {
+          const queue = queueRef.current;
+          if (queue === null) return true;
+          await queue.drain();
+          return queue.snapshot().unsaved.length === 0;
+        }}
+        onEndSession={() => {
+          router.push(FINISH_HREF);
+        }}
+      />
     </>
   );
 }

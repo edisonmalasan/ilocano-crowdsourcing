@@ -12,6 +12,7 @@ import { SupabaseSignInAttemptsRepository } from "./sign-in-attempts";
 import { SupabaseValidationsRepository } from "./validations";
 import { SupabaseValidatorsRepository } from "./validators";
 import { SupabaseValidationStartRepository } from "./validation-start";
+import { SupabaseWithdrawalReferenceRepository } from "./withdrawal-reference";
 import { SupabaseSecurityRepository } from "./security";
 import { SupabaseWithdrawalsRepository } from "./withdrawals";
 
@@ -215,4 +216,10 @@ export function createValidationStartRepository(
   admin: AdminSupabaseClient = createAdminSupabaseClient(),
 ) {
   return new SupabaseValidationStartRepository(asNarrowClient(admin));
+}
+
+export function createWithdrawalReferenceRepository(
+  admin: AdminSupabaseClient = createAdminSupabaseClient(),
+) {
+  return new SupabaseWithdrawalReferenceRepository(asNarrowClient(admin));
 }

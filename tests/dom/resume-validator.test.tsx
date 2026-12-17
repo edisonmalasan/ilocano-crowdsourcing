@@ -81,6 +81,10 @@ vi.mock("@/lib/validators/actions", () => ({
   enrollValidatorAction: vi.fn(async () => ({ status: "failed", reason: "persistence" })),
 }));
 
+vi.mock("@/lib/validators/withdrawal-actions", () => ({
+  getWithdrawalReferenceAction: vi.fn(async () => ({ status: "not_available" })),
+}));
+
 let view: Mounted;
 
 function control(): HTMLButtonElement {
