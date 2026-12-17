@@ -523,9 +523,15 @@ describe("the protected home page renders the dashboard from its repositories", 
     html = await new Response(stream).text();
   });
 
-  it("has one top-level heading and a sign-out control", () => {
+  it("has one top-level heading and delegates sign-out to the shared sidebar", () => {
     expect(h1Texts(html)).toEqual(["Researcher dashboard"]);
-    expect(html).toContain("Sign out");
+    expect(html).not.toContain("Sign out");
+  });
+
+  it("provides focusable targets for both sidebar section links", () => {
+    expect(html).toMatch(/<section id="entries" tabindex="-1"/i);
+    expect(html).toMatch(/<section id="exports" tabindex="-1"/i);
+    expect(hrefs(html)).toContain(RESEARCHER_EXPORT);
   });
 
   it("shows figures the service computed from the repositories, not placeholders", () => {

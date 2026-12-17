@@ -1,6 +1,5 @@
 import { notFound } from "next/navigation";
 
-import { SignOutButton } from "@/app/researcher/sign-out-button";
 import { EntryReviewView } from "@/app/researcher/(protected)/entries/[id]/entry-review";
 import { loadEntryReview } from "@/lib/admin/dashboard";
 import { requireResearcherAccess } from "@/lib/admin/require-access";
@@ -21,11 +20,8 @@ export default async function EntryReviewPage({ params }: { params: Promise<{ id
   if (review === null) notFound();
 
   return (
-    <main id="main" className="mx-auto w-full max-w-3xl px-5 py-12 sm:px-8">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-title">Entry review</h1>
-        <SignOutButton />
-      </div>
+    <main id="main" tabIndex={-1} className="mx-auto w-full max-w-3xl px-5 py-8 sm:px-8 sm:py-12">
+      <h1 className="text-title mb-6">Entry review</h1>
 
       <EntryReviewView review={review} />
     </main>

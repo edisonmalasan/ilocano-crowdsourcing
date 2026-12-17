@@ -56,7 +56,7 @@ function Figure({
 export function OverviewView({ overview }: { overview: DashboardOverview }) {
   return (
     <>
-      <section aria-label="Data export">
+      <section id="exports" tabIndex={-1} aria-label="Data export">
         <Card tone="accent">
           <CardHeader>
             <CardTitle>Data export</CardTitle>
@@ -213,7 +213,12 @@ export function OverviewView({ overview }: { overview: DashboardOverview }) {
         </Card>
       </section>
 
-      <section aria-label="Entries requiring researcher review" className="mt-8">
+      <section
+        id="entries"
+        tabIndex={-1}
+        aria-label="Entries requiring researcher review"
+        className="mt-8"
+      >
         <Card>
           <CardHeader>
             <CardTitle>Needs researcher review</CardTitle>
