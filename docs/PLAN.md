@@ -8,6 +8,6 @@
 
 ## Electronic consent for ICF v1.2
 
-- [ ] Add notice 2026-12-18-v4 and preserve receipts. Test stale writes, renewal, retries and withdrawal in disposable PostgreSQL.
-- [ ] Update the Night notice and renewal controls. Check both screen sizes, keyboard access, decline and reference retrieval.
-- [ ] Coordinate release checks and fixtures. Verify tests, static checks, production build and release instructions.
+- [x] Add notice 2026-12-18-v4 and preserve receipts. Test stale writes, renewal, retries and withdrawal in disposable PostgreSQL.
+- [x] Update the Night notice and renewal controls. Check both screen sizes, keyboard access, decline and reference retrieval.
+- [x] Coordinate release checks and fixtures. Verify tests, static checks, production build and release instructions.
