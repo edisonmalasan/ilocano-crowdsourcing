@@ -2,6 +2,7 @@ import { renderToReadableStream, renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
+vi.mock("next/navigation", () => ({ usePathname: () => "/researcher" }));
 const { access, factory, overview } = vi.hoisted(() => ({
   access: vi.fn(),
   factory: vi.fn(),
@@ -18,6 +19,7 @@ vi.mock("@/app/researcher/(protected)/overview", () => ({
 }));
 
 import DashboardPage from "@/app/researcher/(protected)/page";
+import { ResearcherSidebar } from "@/app/researcher/(protected)/researcher-sidebar";
 import EntryReviewPage from "@/app/researcher/(protected)/entries/[id]/page";
 import { DashboardSkeleton } from "@/app/researcher/(protected)/dashboard-skeleton";
 
@@ -56,7 +58,12 @@ describe("dashboard streaming", () => {
           release = () => resolve({});
         }),
     );
-    const stream = await renderToReadableStream(await DashboardPage());
+    const stream = await renderToReadableStream(
+      <>
+        <ResearcherSidebar />
+        {await DashboardPage()}
+      </>,
+    );
     const reader = stream.getReader();
     const decoder = new TextDecoder();
     let html = "";

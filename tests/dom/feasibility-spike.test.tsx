@@ -86,6 +86,10 @@ vi.mock("next/navigation", () => ({
   }),
 }));
 
+vi.mock("@/lib/validators/withdrawal-actions", () => ({
+  getWithdrawalReferenceAction: vi.fn(async () => ({ status: "not_available" })),
+}));
+
 vi.mock("@/lib/validators/actions", () => ({
   resumeValidatorAction: vi.fn(async () => {
     if (h.resume) return h.resume();
