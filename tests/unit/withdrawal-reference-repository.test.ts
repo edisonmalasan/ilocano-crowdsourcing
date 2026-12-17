@@ -6,9 +6,12 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 
 import { RepositoryError } from "@/lib/repositories";
-import type { SupabaseClientLike } from "@/lib/repositories/supabase/client";
+
 import { SupabaseWithdrawalReferenceRepository } from "@/lib/repositories/supabase/withdrawal-reference";
 
+const from = vi.fn(() => {
+  throw new Error("Must use the withdrawal_reference RPC");
+});
 const VALIDATOR_ID = "VAL_0123456789abcdef0123456789abcdef";
 const REFERENCE_CODE = "fedcba9876543210fedcba9876543210";
 
@@ -26,13 +29,8 @@ describe("SupabaseWithdrawalReferenceRepository", () => {
 
   it("calls withdrawal_reference(p_validator_id) and returns the 32-hex code", async () => {
     const rpc = vi.fn(async () => ({ data: REFERENCE_CODE, error: null }));
-    const from = vi.fn(() => {
-      throw new Error("Must use the withdrawal_reference RPC");
-    });
-    const repo = new SupabaseWithdrawalReferenceRepository({
-      rpc,
-      from,
-    } as unknown as SupabaseClientLike);
+
+    const repo = new SupabaseWithdrawalReferenceRepository({ from, rpc });
 
     await expect(repo.getForValidator(VALIDATOR_ID)).resolves.toBe(REFERENCE_CODE);
     expect(rpc).toHaveBeenCalledExactlyOnceWith("withdrawal_reference", {
@@ -43,9 +41,7 @@ describe("SupabaseWithdrawalReferenceRepository", () => {
 
   it("returns null when the RPC returns null (no saved answers or absent)", async () => {
     const rpc = vi.fn(async () => ({ data: null, error: null }));
-    const repo = new SupabaseWithdrawalReferenceRepository({
-      rpc,
-    } as unknown as SupabaseClientLike);
+    const repo = new SupabaseWithdrawalReferenceRepository({ from, rpc });
 
     await expect(repo.getForValidator(VALIDATOR_ID)).resolves.toBeNull();
   });
@@ -63,8 +59,9 @@ describe("SupabaseWithdrawalReferenceRepository", () => {
     42,
   ])("rejects unrecognized RPC output %j with RepositoryError", async (data) => {
     const repo = new SupabaseWithdrawalReferenceRepository({
+      from,
       rpc: async () => ({ data, error: null }),
-    } as unknown as SupabaseClientLike);
+    });
 
     await expect(repo.getForValidator(VALIDATOR_ID)).rejects.toMatchObject({
       operation: "validators.withdrawalReference",
@@ -73,13 +70,15 @@ describe("SupabaseWithdrawalReferenceRepository", () => {
 
   it("maps RPC errors and thrown rejections to RepositoryError without leaking IDs", async () => {
     const rpcErrorRepo = new SupabaseWithdrawalReferenceRepository({
+      from,
       rpc: async () => ({ data: null, error: { code: "42501", message: "permission denied" } }),
-    } as unknown as SupabaseClientLike);
+    });
     const rpcRejectRepo = new SupabaseWithdrawalReferenceRepository({
+      from,
       rpc: async () => {
         throw new Error("network down");
       },
-    } as unknown as SupabaseClientLike);
+    });
 
     const err1 = await rpcErrorRepo.getForValidator(VALIDATOR_ID).catch((e) => e);
     expect(err1).toBeInstanceOf(RepositoryError);
