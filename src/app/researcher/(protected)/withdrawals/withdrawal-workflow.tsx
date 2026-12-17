@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 
-import { Button, linkButtonClasses } from "@/components/ui/button";
+import { Button, buttonClasses, linkButtonClasses } from "@/components/ui/button";
 import { Card, CardBody, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field, controlClasses } from "@/components/ui/field";
 import { RESEARCHER_HOME, RESEARCHER_SIGN_IN } from "@/lib/admin/routes";
@@ -384,15 +384,16 @@ export function WithdrawalWorkflow() {
                 </dl>
 
                 <div className={styles.actionRow}>
-                  <Button
+                  <button
                     ref={openConfirmBtnRef}
                     type="button"
-                    variant="danger"
+                    className={buttonClasses({ variant: "danger" })}
                     onClick={handleOpenConfirm}
                     disabled={isConfirmPending || isLookupPending}
+                    aria-disabled={isConfirmPending || isLookupPending || undefined}
                   >
                     Confirm permanent removal
-                  </Button>
+                  </button>
                   <Button
                     type="button"
                     variant="secondary"

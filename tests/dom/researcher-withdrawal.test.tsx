@@ -119,9 +119,10 @@ describe("WithdrawalWorkflow DOM behavior", () => {
     expect(h.previewCalls).toEqual([]);
     const input = mounted.one<HTMLInputElement>('input[name="referenceCode"]');
     expect(input.getAttribute("aria-invalid")).toBe("true");
-    const descriptions = input.getAttribute("aria-describedby")?.split(/\s+/);
-    const messages = descriptions?.map((id) => mounted.one<HTMLElement>(`#${id}`).textContent);
-    expect(messages).toContainEqual(expect.stringContaining("32-character hexadecimal"));
+    const describedByIds = (input.getAttribute("aria-describedby") ?? "").split(/\s+/);
+    expect(describedByIds).toContain("field-referenceCode-error");
+    const errorEl = mounted.one<HTMLElement>("#field-referenceCode-error");
+    expect(errorEl.textContent).toContain("32-character hexadecimal");
   });
 
   it("enforces single-flight latch on lookup submission", async () => {
@@ -175,6 +176,18 @@ describe("WithdrawalWorkflow DOM behavior", () => {
     expect(dialog.getAttribute("aria-modal")).toBe("true");
     const passwordInput = mounted.one<HTMLInputElement>('input[name="reauthCredential"]');
     expect(document.activeElement).toBe(passwordInput);
+
+    // Shift+Tab from first focusable inside dialog wraps to last focusable inside dialog.
+    const cancelBtn = Array.from(dialog.querySelectorAll<HTMLButtonElement>("button")).find(
+      (b) => b.textContent === "Cancel",
+    )!;
+    const closeBtn = mounted.one<HTMLButtonElement>('[aria-label="Close confirmation dialog"]');
+    closeBtn.focus();
+    mounted.dispatch(
+      document.documentElement,
+      new KeyboardEvent("keydown", { key: "Tab", shiftKey: true, bubbles: true }),
+    );
+    expect(document.activeElement).toBe(cancelBtn);
 
     mounted.dispatch(
       document.documentElement,
