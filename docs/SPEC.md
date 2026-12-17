@@ -39,3 +39,36 @@ Adapt the Aceternity sidebar to the existing protected layout and Night tokens u
 - Web security and product safety — [OWASP Authentication Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html) guides reauthentication and throttling.
 - Visual design, responsive web delivery and accessibility — [Night](DESIGN-SYSTEM.md) and [WCAG 2.2](https://www.w3.org/TR/WCAG22/) guide navigation, focus, reflow and deletion confirmation.
 - Software delivery and database integrity — [PostgreSQL explicit locking](https://www.postgresql.org/docs/current/explicit-locking.html) guides transaction and concurrency tests.
+
+# Electronic consent for Sadino ICF v1.2
+
+## Part A — Participant experience and scope
+
+Before starting or resuming the survey, participants can read a short notice explaining the study, eligibility (18 or older), five-sentence batches, optional translations, time, risks, benefits, voluntary participation and how the team reviews and exports responses. Include the study email for questions before agreeing. Explain that stopping leaves saved answers in place. Keep the existing English Night design.
+
+Show the first-person statement “I have read how my data will be used and agree to take part in this study.” Make the age requirement visible on every screen. Where a checkbox appears, require it. Selecting “Agree and start” gives consent. Closing the notice gives none. Explain that the website records the notice version and agreement time against the anonymous session without asking for a name or signature.
+
+Explain how to copy the private code after the first saved answer, reuse it across batches and email sadino.thesis@gmail.com to withdraw a session without giving a name or reason. Explain code loss, email privacy and the limits on earlier downloads, backups and published totals.
+
+Earlier responses and recorded agreements stay intact. Returning participants with an older notice must agree again before continuing. They can decline and still access their existing withdrawal code. The website cannot recover agreements already overwritten before this change.
+
+The draft leaves retention unresolved. Do not invent a period or imply SLU-REC approval. This scope excludes publishing the full form, changing the Word file and deploying to production.
+
+### Acceptance criteria
+
+- Given a new participant on mobile or desktop, when they read the notice, then eligibility, data use, questions, withdrawal and the agreement are accessible before participation.
+- Given no agreement, when the participant closes the notice or leaves, then no consent is recorded and the survey cannot start.
+- Given explicit agreement, when the participant starts, then the server records the current notice version and time. Continuing another batch under that version requires no repeat agreement.
+- Given an older session, when the participant resumes, then new assignments and saves wait for fresh agreement. Existing responses, previous receipt and reference code survive renewal.
+- Given a saved answer, when the participant declines renewal, then the existing withdrawal code remains available without answering again.
+- Given a phone or keyboard user, when they read, close or accept the notice, then all text and controls remain reachable, focus is visible and no horizontal scrolling is needed.
+
+## Part B — Implementation constraints
+
+Coordinate a new website notice identifier with an additive SQL migration. Preserve the prior version and timestamp atomically before replacing the current receipt. Keep history service-only, linked to its attempt and removed on confirmed withdrawal. Never infer acceptance. Enforce the version on all start, resume, allocation and submission paths. Reject stale clients safely. Verify repeated acceptance, stale submissions and withdrawal with disposable data. Update release checks, tests and documentation. Check the layout on mobile and desktop.
+
+### Standards applied
+
+- Research ethics and privacy. Use the supplied SLU-REC survey template Part II, SADINO Informed Consent Guidelines and Sadino ICF v1.2 draft for voluntary agreement and opportunity to ask questions. Electronic documentation remains proposed for review.
+- Accessibility and responsive design. Follow [Night](DESIGN-SYSTEM.md) and [WCAG 2.2 AA](https://www.w3.org/TR/WCAG22/) for reflow, keyboard operation, labels and focus.
+- Database integrity and software verification. Use [PostgreSQL transactions](https://www.postgresql.org/docs/current/tutorial-transactions.html) for receipt preservation and [Gherkin](https://cucumber.io/docs/gherkin/reference/) for acceptance tests.

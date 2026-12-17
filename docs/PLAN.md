@@ -5,3 +5,9 @@
 - [x] Add protected preview and confirmation with throttling and reauthentication. Test stale previews, replay, failure and cancellation.
 - [x] Adapt the protected sidebar and verify keyboard, mobile and desktop behavior.
 - [x] Update participant and operator documents. Inspect Word XML, review integrated changes and run repository checks before release.
+
+## Electronic consent for ICF v1.2
+
+- [ ] Add notice 2026-12-18-v4 and preserve receipts. Test stale writes, renewal, retries and withdrawal in disposable PostgreSQL.
+- [ ] Update the Night notice and renewal controls. Check both screen sizes, keyboard access, decline and reference retrieval.
+- [ ] Coordinate release checks and fixtures. Verify tests, static checks, production build and release instructions.
