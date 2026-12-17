@@ -37,7 +37,7 @@ describe("English public routes ignore former preferences", () => {
       expect(html).not.toContain('aria-pressed="true"');
     }
   });
-  it("renders the unchanged versioned notice only inside the consent sheet", () => {
+  it("renders the versioned notice only inside the consent sheet", () => {
     const root = process.cwd();
     const sheet = readFileSync(join(root, "src/components/night/consent-sheet.tsx"), "utf8");
     expect(sheet).toContain("CONSENT_NOTICE");
@@ -45,7 +45,7 @@ describe("English public routes ignore former preferences", () => {
     const form = readFileSync(join(root, "src/app/start/screening-form.tsx"), "utf8");
     expect(form).toContain("<ConsentSheet");
     expect(form).toContain("CONSENT_NOTICE_VERSION");
-    expect(CONSENT_NOTICE).toHaveLength(3);
+    expect(CONSENT_NOTICE).toHaveLength(6);
   });
   it("sets document English and removes active locale persistence and switching modules", () => {
     const root = process.cwd();

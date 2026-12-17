@@ -138,7 +138,7 @@ afterEach(() => {
 describe("consent notice version and withdrawal wording", () => {
   it("uses 2026-12-18-v4 and includes all ICF v1.2, age, privacy, and withdrawal disclosures", () => {
     expect(CONSENT_NOTICE_VERSION).toBe("2026-12-18-v4");
-    expect(CONSENT_NOTICE).toHaveLength(3);
+    expect(CONSENT_NOTICE).toHaveLength(6);
     const joined = CONSENT_NOTICE.join(" ");
     expect(joined).toContain("adult aged 18 or older");
     expect(joined).toContain("Saint Louis University");

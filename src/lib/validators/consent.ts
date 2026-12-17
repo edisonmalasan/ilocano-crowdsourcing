@@ -5,12 +5,22 @@ export const CONSENT_NOTICE_VERSION = "2026-12-18-v4" as const;
 
 export const CONSENT_AGE_REQUIREMENT = "You must be an adult aged 18 or older to take part.";
 
-export const CONSENT_NOTICE_LABELS = ["The purpose.", "Who uses it.", "Your choice."] as const;
+export const CONSENT_NOTICE_LABELS = [
+  "Who can join",
+  "What you’ll do",
+  "Risks and benefits",
+  "How we use your answers",
+  "Your choice",
+  "How to withdraw",
+] as const;
 
 export const CONSENT_NOTICE = [
-  "You must be an adult aged 18 or older to take part. This study is for the Sadino undergraduate thesis at Saint Louis University, checking synthetic Ilocano local-navigation sentences. Each batch has up to five sentences and usually takes a few minutes. You rate each sentence, edit an Ilocano correction when needed, and may add optional English or Filipino translations or skip translation.",
-  "The research team reviews your responses, stores your self-reported Ilocano proficiency, ratings, corrections, and optional translations separately from the original synthetic sentences, and includes them in thesis research exports. We do not ask for your name, email address, student ID, phone number, or signature on the website. The website records this notice version and agreement time against your anonymous session, which does not identify a distinct person.",
-  `Taking part is voluntary, and you can stop at any time; stopping leaves any already-saved answers in place. There is no payment, compensation, or direct benefit, and possible risks are mild fatigue from reading sentences and the low risk of unauthorized data exposure. Selecting Agree and start gives consent, while closing this notice gives none. If you have questions before agreeing, email ${WITHDRAWAL_EMAIL}. After your first saved answer, you can copy your private reference code and reuse it across batches in the same session. ${WITHDRAWAL_DISCLOSURE} ${WITHDRAWAL_EFFECT_NOTE}`,
+  "You must be an adult aged 18 or older to take part. For the Sadino thesis at Saint Louis University, we are checking whether computer-generated Ilocano directions sound natural and are correct.",
+  "Each batch has up to five sentences and takes a few minutes. Rate each sentence and correct it when needed. You can add optional English or Filipino translations, give both, or skip translation.",
+  "There is no payment, compensation, or direct benefit. You may feel mild fatigue. As with any online survey, there is a small risk of unauthorized data exposure.",
+  "The research team reviews your responses and exports them for the thesis. We store your Ilocano proficiency, ratings, corrections and translations separately from the original sentences. We record the notice version and agreement time for your anonymous session. The website asks for no name, contact details or signature.",
+  `Taking part is voluntary. You can stop at any time without penalty. If you have questions, email ${WITHDRAWAL_EMAIL} before deciding. You give consent by selecting “Agree and start”. Closing this notice does not give consent.`,
+  `Stopping leaves saved answers in the study. Copy your private reference code after your first saved answer. It covers every batch in this session. ${WITHDRAWAL_DISCLOSURE} ${WITHDRAWAL_EFFECT_NOTE}`,
 ] as const;
 
 export const CONSENT_RENEWAL_PRIVACY_NOTE =
