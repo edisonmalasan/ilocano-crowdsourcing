@@ -73,7 +73,7 @@ describe("the enforced Content Security Policy", () => {
         const policy = headers.find((header) => header.key === "Content-Security-Policy")?.value;
         expect(policy).toBe(
           mode === "development"
-            ? EXPECTED_POLICY.replace("script-src 'self'", "script-src 'self' 'unsafe-eval'")
+            ? EXPECTED_POLICY.replace("'unsafe-inline'", "'unsafe-inline' 'unsafe-eval'")
             : EXPECTED_POLICY,
         );
       } finally {
