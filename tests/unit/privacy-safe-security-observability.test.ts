@@ -122,7 +122,7 @@ describe("the seven refusal sites each emit exactly one privacy-safe line", () =
   it("logs a throttled enrollment with the origin digest and no identifier", async () => {
     const lines: string[] = [];
     const outcome = await runEnroll(
-      { ilocanoProficiency: "fluent", consentAccepted: true, consentVersion: "2026-12-18-v3" },
+      { ilocanoProficiency: "fluent", consentAccepted: true, consentVersion: "2026-12-18-v4" },
       onboardingDeps(),
       {
         throttle: { check: () => false },
@@ -272,7 +272,7 @@ describe("the seven refusal sites each emit exactly one privacy-safe line", () =
 
   it("stays silent on successes and on calls with no log sink", async () => {
     const silent = await runEnroll(
-      { ilocanoProficiency: "fluent", consentAccepted: true, consentVersion: "2026-12-18-v3" },
+      { ilocanoProficiency: "fluent", consentAccepted: true, consentVersion: "2026-12-18-v4" },
       onboardingDeps(),
       {
         throttle: { check: () => true },
@@ -285,7 +285,7 @@ describe("the seven refusal sites each emit exactly one privacy-safe line", () =
     expect(silent.status).toBe("enrolled");
 
     const noSink = await runEnroll(
-      { ilocanoProficiency: "fluent", consentAccepted: true, consentVersion: "2026-12-18-v3" },
+      { ilocanoProficiency: "fluent", consentAccepted: true, consentVersion: "2026-12-18-v4" },
       onboardingDeps(),
       {
         throttle: { check: () => false },

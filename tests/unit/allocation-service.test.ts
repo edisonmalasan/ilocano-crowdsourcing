@@ -61,7 +61,7 @@ const profile: ValidatorProfile = {
   createdAt: TIMESTAMP,
   lastActiveAt: TIMESTAMP,
   totalValidations: 0,
-  consentVersion: "2026-12-18-v3",
+  consentVersion: "2026-12-18-v4",
   consentAcceptedAt: "2026-10-21T00:00:00.000Z",
 };
 

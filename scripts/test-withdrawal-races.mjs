@@ -70,7 +70,7 @@ try {
     batch = "BAT_" + hex(16),
     digest = hex(32);
   await db.query(
-    "insert into validators(id,ilocano_proficiency,consent_version,consent_accepted_at) values ($1,'fluent','2026-12-18-v3',now())",
+    "insert into validators(id,ilocano_proficiency,consent_version,consent_accepted_at) values ($1,'fluent','2026-12-18-v4',now())",
     [owner],
   );
   await db.query(
