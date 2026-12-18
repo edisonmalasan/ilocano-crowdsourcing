@@ -177,7 +177,13 @@ describe("WithdrawalReferenceCard on finished batch and reload", () => {
     expect(mailLink.textContent).toBe(WITHDRAWAL_EMAIL);
     // Codes must never appear in URLs.
     expect(mailLink.getAttribute("href")).toBe(`mailto:${WITHDRAWAL_EMAIL}`);
-    expect(view.container.textContent).toContain(WITHDRAWAL_EFFECT_NOTE);
+    const instructions = mailLink.closest("p")!.textContent!;
+    expect(instructions).toContain("To withdraw all answers from this session");
+    expect(instructions).toContain("links your address to this session");
+    expect(instructions.trim().split(/\s+/).length).toBeLessThanOrEqual(30);
+    const details = view.one<HTMLDetailsElement>("details");
+    expect(details.open).toBe(false);
+    expect(details.textContent).toContain(WITHDRAWAL_EFFECT_NOTE);
 
     const copyBtn = view
       .all("button")
@@ -345,6 +351,7 @@ describe("early stop via WithdrawalSheet in ValidationSessionRunner", () => {
     expect(dialog.getAttribute("aria-modal")).toBe("true");
     expect(dialog.querySelector('[data-withdrawal-code="true"]')?.textContent).toBe(CODE_1);
     expect(dialog.querySelector(`a[href="mailto:${WITHDRAWAL_EMAIL}"]`)).toBeTruthy();
+    expect(dialog.querySelector("details")?.textContent).toContain(WITHDRAWAL_EFFECT_NOTE);
 
     // End session clears local access and navigates home
     const endBtn = Array.from(dialog.querySelectorAll("button")).find(
