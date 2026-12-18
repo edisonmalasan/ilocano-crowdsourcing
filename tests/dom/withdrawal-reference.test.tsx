@@ -136,9 +136,9 @@ afterEach(() => {
 });
 
 describe("consent notice version and withdrawal wording", () => {
-  it("uses 2026-12-18-v4 and includes all ICF v1.2, age, privacy, and withdrawal disclosures", () => {
-    expect(CONSENT_NOTICE_VERSION).toBe("2026-12-18-v4");
-    expect(CONSENT_NOTICE).toHaveLength(6);
+  it("uses 2026-12-18-v5 and includes ICF v1.2, age, privacy, retention, and withdrawal disclosures", () => {
+    expect(CONSENT_NOTICE_VERSION).toBe("2026-12-18-v5");
+    expect(CONSENT_NOTICE).toHaveLength(7);
     const joined = CONSENT_NOTICE.join(" ");
     expect(joined).toContain("adult aged 18 or older");
     expect(joined).toContain("Saint Louis University");
@@ -155,7 +155,9 @@ describe("consent notice version and withdrawal wording", () => {
     expect(joined).toContain(WITHDRAWAL_EMAIL);
     expect(joined).toContain(WITHDRAWAL_DISCLOSURE);
     expect(joined).toContain(WITHDRAWAL_EFFECT_NOTE);
-    expect(joined).not.toMatch(/retained for|retention period|SLU-REC approved/i);
+    expect(joined).toContain("May 2027");
+    expect(joined).toContain("five years");
+    expect(joined).toContain("securely delete");
   });
 });
 

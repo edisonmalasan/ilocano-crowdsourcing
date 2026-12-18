@@ -18,6 +18,7 @@ import {
 } from "./support/pglite";
 
 const MIGRATION = "20261219010000_electronic_consent_v4.sql";
+const V5_MIGRATION = "20261219030000_consent_retention_v5.sql";
 const READINESS_MIGRATION = "20261218235959_withdrawal_readiness.sql";
 const WITHDRAWAL_MIGRATION = "20261218010000_withdrawal_and_consent_v3.sql";
 
@@ -45,7 +46,8 @@ let db: TestDatabase;
 
 beforeAll(async () => {
   db = await createTestDatabase();
-  await applyMigrations(db);
+  // Keep this suite on the v4 schema it was written to verify.
+  await applyMigrationsUntil(db, V5_MIGRATION);
 }, 120_000);
 
 afterAll(async () => {

@@ -75,7 +75,7 @@ try {
   );
   const retry = await connect("renew-retry");
   const renew = (client) =>
-    client.query("select record_attempt_consent_v2($1,'2026-12-18-v4',now()) as status", [owner]);
+    client.query("select record_attempt_consent_v2($1,'2026-12-18-v5',now()) as status", [owner]);
   const receipts = await Promise.all([renew(db), renew(retry)]);
   for (const receipt of receipts) assert.equal(receipt.rows[0].status, "accepted");
   assert.deepEqual((await db.query("select consent_version from consent_history")).rows, [
