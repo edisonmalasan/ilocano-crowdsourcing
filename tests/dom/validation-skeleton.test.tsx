@@ -52,6 +52,10 @@ vi.mock("@/lib/validation/start-validation-actions", () => ({
   }),
 }));
 
+vi.mock("@/lib/validators/withdrawal-actions", () => ({
+  getWithdrawalReferenceAction: vi.fn(async () => ({ status: "not_available" })),
+}));
+
 vi.mock("@/lib/validators/browser-identity", () => ({
   readStoredValidatorId: vi.fn(() => "validator-attempt"),
   writeStoredValidatorId: vi.fn(() => {}),

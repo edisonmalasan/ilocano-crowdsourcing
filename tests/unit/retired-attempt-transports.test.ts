@@ -47,7 +47,7 @@ describe("retired legacy attempt capabilities", () => {
       await acceptConsentAction({
         storedId: LEGACY,
         consentAccepted: true,
-        consentVersion: "2026-12-18-v3",
+        consentVersion: "2026-12-18-v4",
       }),
     ).toEqual({ status: "failed", reason: "absent" });
   });

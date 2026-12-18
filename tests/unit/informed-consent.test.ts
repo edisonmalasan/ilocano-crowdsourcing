@@ -41,6 +41,21 @@ function harness() {
 }
 
 describe("explicit informed consent", () => {
+  it("requires renewed agreement for an existing v3 receipt", async () => {
+    const deps = harness();
+    const previous = "2026-12-18-v3";
+    expect(CONSENT_NOTICE_VERSION).toBe("2026-12-18-v4");
+    expect(
+      hasCurrentConsent({ consentVersion: previous, consentAcceptedAt: NOW.toISOString() }),
+    ).toBe(false);
+    expect(
+      await runAcceptConsent(
+        { storedId: PROFILE.id, consentAccepted: true, consentVersion: previous },
+        deps,
+      ),
+    ).toMatchObject({ status: "failed", reason: "invalid" });
+    expect(deps.validators.acceptConsent).not.toHaveBeenCalled();
+  });
   it.each([
     {},
     { consentAccepted: false },

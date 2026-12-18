@@ -751,7 +751,7 @@ export function SaveError({
   if (reason === "consent_required") {
     return (
       <div className="sd-main">
-        <ConsentRequired />
+        <ConsentRequired onDeclineEndSession={() => router.push(FINISH_HREF)} />
       </div>
     );
   }

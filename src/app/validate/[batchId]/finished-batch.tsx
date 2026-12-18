@@ -180,7 +180,15 @@ export function FinishedBatch({ locale, gate }: FinishedBatchProps) {
         </p>
       ) : null}
 
-      {decision?.kind === "consent_required" ? <ConsentRequired /> : null}
+      {decision?.kind === "consent_required" ? (
+        <ConsentRequired
+          hasInlineReference={true}
+          onDeclineEndSession={() => {
+            clearStoredValidatorId();
+            router.push(FINISH_HREF);
+          }}
+        />
+      ) : null}
 
       <div className="sd-acts">
         {/*

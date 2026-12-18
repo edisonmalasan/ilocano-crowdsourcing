@@ -2,6 +2,7 @@ import { act } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ValidationSessionRunner } from "@/app/validate/[batchId]/validation-session";
+import { CONSENT_AGREEMENT_LABEL } from "@/lib/validators/consent";
 import type { RequestNextEntryResult } from "@/lib/validation/next-entry-actions-core";
 import type { SubmitValidationResult } from "@/lib/validation/validation-actions-core";
 import type { AllocatedEntry } from "@/schemas/batch";
@@ -123,7 +124,10 @@ vi.mock("@/lib/validation/start-validation-actions", () => ({
 }));
 
 vi.mock("@/lib/validators/withdrawal-actions", () => ({
-  getWithdrawalReferenceAction: vi.fn(async () => ({ status: "not_available" })),
+  getWithdrawalReferenceAction: vi.fn(async () => ({
+    status: "ready",
+    referenceCode: "11112222333344445555666677778888",
+  })),
 }));
 
 vi.mock("@/lib/validators/browser-identity", () => ({
@@ -764,8 +768,27 @@ describe("consent-required save", () => {
     expect(view.container.textContent).toContain(
       "Your current attempt and earlier responses remain unchanged",
     );
+    expect(view.container.textContent).toContain("18 or older");
+    expect(view.container.textContent).toContain(CONSENT_AGREEMENT_LABEL);
+    expect(view.all('a[href="mailto:sadino.thesis@gmail.com"]').length).toBeGreaterThanOrEqual(1);
     expect(h.pushes).toEqual([]);
     await view.settle();
     expect(h.saves).toHaveLength(1);
+
+    const declineBtn = view
+      .all("button")
+      .find((btn) => btn.textContent === "Decline renewal") as HTMLButtonElement;
+    await view.pressAndSettle(declineBtn);
+    expect(view.one('[data-withdrawal-code="true"]').textContent).toBe(
+      "11112222333344445555666677778888",
+    );
+    expect(clearStoredValidatorId).not.toHaveBeenCalled();
+
+    const endBtn = view
+      .all("button")
+      .find((btn) => btn.textContent === "End session") as HTMLButtonElement;
+    await view.pressAndSettle(endBtn);
+    expect(clearStoredValidatorId).toHaveBeenCalledOnce();
+    expect(h.pushes).toEqual(["/"]);
   });
 });

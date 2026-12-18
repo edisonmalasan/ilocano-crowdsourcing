@@ -21,6 +21,10 @@ const h = vi.hoisted(() => ({
   holdConsent: false,
   resumeResult: { status: "restored" } as unknown,
   consentResult: { status: "accepted" } as unknown,
+  withdrawalResult: {
+    status: "ready",
+    referenceCode: "11112222333344445555666677778888",
+  } as unknown,
 }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({
@@ -59,6 +63,9 @@ vi.mock("@/lib/validators/actions", () => ({
     if (h.holdConsent) return neverResolves();
     return h.consentResult;
   },
+}));
+vi.mock("@/lib/validators/withdrawal-actions", () => ({
+  getWithdrawalReferenceAction: async () => h.withdrawalResult,
 }));
 let view: Mounted;
 function form() {
@@ -151,6 +158,9 @@ describe("explicit screening agreement", () => {
     expect(document.activeElement).toBe(dialog);
     for (const paragraph of CONSENT_NOTICE) expect(dialog.textContent).toContain(paragraph);
     expect(dialog.textContent).toContain(CONSENT_AGREEMENT_LABEL);
+    expect(dialog.textContent).toContain("18 or older");
+    expect(dialog.textContent).toContain("Saint Louis University");
+    expect(dialog.querySelector('a[href="mailto:sadino.thesis@gmail.com"]')).toBeTruthy();
     expect(view.container.querySelector(".sd-stage")?.hasAttribute("inert") ?? true).toBe(true);
     await act(async () => {
       document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape" }));
@@ -248,5 +258,32 @@ describe("legacy attempt agreement", () => {
     expect(h.consent).toEqual([]);
     expect(h.cleared).toBe(1);
     expect(h.enroll).toEqual([{ ilocanoProficiency: "basic", ...agreement }]);
+  });
+  it("lets an existing attempt decline on /start and view its withdrawal reference without reconsenting", async () => {
+    // WEAKNESS: The mocked reference lookup cannot verify database access for a stale receipt.
+    view.unmount();
+    h.stored = "VAL_0123456789abcdef0123456789abcdef";
+    view = mount(<ScreeningForm locale="en" />);
+    const declineBtn = view
+      .all("button")
+      .find((btn) => btn.textContent === "Decline and view withdrawal code") as HTMLButtonElement;
+    expect(declineBtn).toBeTruthy();
+    await view.pressAndSettle(declineBtn);
+
+    const dialog = document.querySelector('[data-withdrawal-dialog="true"]') as HTMLElement;
+    expect(dialog).toBeTruthy();
+    expect(dialog.querySelector('[data-withdrawal-code="true"]')?.textContent).toBe(
+      "11112222333344445555666677778888",
+    );
+    expect(dialog.querySelector('a[href="mailto:sadino.thesis@gmail.com"]')).toBeTruthy();
+    expect(h.consent).toEqual([]);
+    expect(h.enroll).toEqual([]);
+
+    const endBtn = Array.from(dialog.querySelectorAll("button")).find(
+      (btn) => btn.textContent?.trim() === "End session",
+    ) as HTMLButtonElement;
+    await view.pressAndSettle(endBtn);
+    expect(h.cleared).toBe(1);
+    expect(h.pushes).toEqual(["/"]);
   });
 });

@@ -1,8 +1,9 @@
-import { StrictMode } from "react";
+import { StrictMode, act } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { StartBatch } from "@/app/validate/start-batch";
 import { ValidationPageShell } from "@/components/validation/validation-page-shell";
+import { CONSENT_AGREEMENT_LABEL, CONSENT_NOTICE } from "@/lib/validators/consent";
 import { translatorFor } from "@/lib/i18n/copy";
 
 import { batchIdFromAddress } from "./support/batch-address";
@@ -73,6 +74,11 @@ const h = vi.hoisted(() => ({
   } as unknown,
   /** What the browser holds, or `null`. */
   storedId: "VAL_a81d92c1" as string | null,
+  /** Mocked withdrawal reference lookup result. */
+  withdrawalResult: {
+    status: "ready",
+    referenceCode: "11112222333344445555666677778888",
+  } as unknown,
 }));
 
 vi.mock("next/navigation", () => ({
@@ -93,6 +99,10 @@ vi.mock("@/lib/validation/start-validation-actions", () => ({
     h.starts.push(raw);
     return h.startResult;
   }),
+}));
+
+vi.mock("@/lib/validators/withdrawal-actions", () => ({
+  getWithdrawalReferenceAction: vi.fn(async () => h.withdrawalResult),
 }));
 
 /**
@@ -574,17 +584,59 @@ describe("AO-13 — the shell heading remains mounted without subtitle geometry 
 });
 
 describe("consent-required start", () => {
-  it("links to agreement and preserves the existing screened attempt", async () => {
+  it("shows full renewal disclosures, opens the consent sheet, and lets saved attempts decline to view their reference without reconsenting", async () => {
     view.unmount();
     h.startResult = { status: "failed", reason: "consent_required" };
+    h.storedId = `VAL_${"a".repeat(32)}`;
     h.cleared = 0;
     h.pushes.length = 0;
     view = await mountSettled();
+
     const onward = view.one<HTMLAnchorElement>('a[href="/start"]');
     expect(onward.textContent).toBe(t("consent.cta"));
     expect(view.container.textContent).toContain(t("consent.onward"));
-    expect(view.all("button")).toHaveLength(0);
+    expect(view.container.textContent).toContain("18 or older");
+    expect(view.container.textContent).toContain(CONSENT_AGREEMENT_LABEL);
+    expect(view.container.textContent).toContain("Saint Louis University");
+    expect(view.container.textContent).toContain("sadino.thesis@gmail.com");
+    for (const paragraph of CONSENT_NOTICE) {
+      expect(view.container.textContent).toContain(paragraph);
+    }
+    expect(view.all('a[href="mailto:sadino.thesis@gmail.com"]').length).toBeGreaterThanOrEqual(1);
+
+    const readNoticeBtn = view
+      .all("button")
+      .find((btn) => btn.textContent === t("consent.readNotice")) as HTMLButtonElement;
+    expect(readNoticeBtn).toBeTruthy();
+    readNoticeBtn.focus();
+    await view.pressAndSettle(readNoticeBtn);
+    const dialog = document.querySelector('[role="dialog"]') as HTMLElement;
+    expect(dialog).toBeTruthy();
+    expect(dialog.textContent).toContain(CONSENT_AGREEMENT_LABEL);
+    await act(async () => {
+      document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape" }));
+    });
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
+    expect(document.activeElement).toBe(readNoticeBtn);
+
+    const declineBtn = view
+      .all("button")
+      .find((btn) => btn.textContent === t("consent.decline")) as HTMLButtonElement;
+    expect(declineBtn).toBeTruthy();
+    await view.pressAndSettle(declineBtn);
+
     expect(h.cleared).toBe(0);
     expect(h.pushes).toEqual([]);
+    expect(view.one('[data-withdrawal-code="true"]').textContent).toBe(
+      "11112222333344445555666677778888",
+    );
+    expect(view.one('a[href="mailto:sadino.thesis@gmail.com"]')).toBeTruthy();
+
+    const endBtn = view
+      .all("button")
+      .find((btn) => btn.textContent === t("consent.declined.endSession")) as HTMLButtonElement;
+    await view.pressAndSettle(endBtn);
+    expect(h.cleared).toBe(1);
+    expect(h.pushes).toEqual(["/"]);
   });
 });

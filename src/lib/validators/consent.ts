@@ -1,13 +1,30 @@
-import { WITHDRAWAL_DISCLOSURE, WITHDRAWAL_EFFECT_NOTE } from "./withdrawal-copy";
+import { WITHDRAWAL_DISCLOSURE, WITHDRAWAL_EFFECT_NOTE, WITHDRAWAL_EMAIL } from "./withdrawal-copy";
 
 /** Exact notice version sent with an explicit agreement. No browser persistence. */
-export const CONSENT_NOTICE_VERSION = "2026-12-18-v3" as const;
+export const CONSENT_NOTICE_VERSION = "2026-12-18-v4" as const;
+
+export const CONSENT_AGE_REQUIREMENT = "You must be an adult aged 18 or older to take part.";
+
+export const CONSENT_NOTICE_LABELS = [
+  "Who can join",
+  "What you’ll do",
+  "Risks and benefits",
+  "How we use your answers",
+  "Your choice",
+  "How to withdraw",
+] as const;
 
 export const CONSENT_NOTICE = [
-  "Sadino uses your self-reported Ilocano proficiency, sentence judgments, Ilocano corrections, and any optional English or Filipino translations to validate a synthetic Ilocano navigation dataset for the thesis study.",
-  "The research team will review your responses and include them in research-data exports used for the thesis. Your corrections and translations are stored separately from the original synthetic sentences.",
-  `Taking part is voluntary. You can skip translation and stop at any time. We do not ask for your name, email address, student ID, or phone number. Your responses belong to an anonymous study attempt, which does not identify a distinct person. ${WITHDRAWAL_DISCLOSURE} ${WITHDRAWAL_EFFECT_NOTE}`,
+  "You must be an adult aged 18 or older to take part. For the Sadino thesis at Saint Louis University, we are checking whether computer-generated Ilocano directions sound natural and are correct.",
+  "Each batch has up to five sentences and takes a few minutes. Rate each sentence and correct it when needed. You can add optional English or Filipino translations, give both, or skip translation.",
+  "There is no payment, compensation, or direct benefit. You may feel mild fatigue. As with any online survey, there is a small risk of unauthorized data exposure.",
+  "The research team reviews your responses and exports them for the thesis. We store your Ilocano proficiency, ratings, corrections and translations separately from the original sentences. We record the notice version and agreement time for your anonymous session. The website asks for no name, contact details or signature.",
+  `Taking part is voluntary. You can stop at any time without penalty. If you have questions, email ${WITHDRAWAL_EMAIL} before deciding. You give consent by selecting “Agree and start”. Closing this notice does not give consent.`,
+  `Stopping leaves saved answers in the study. Copy your private reference code after your first saved answer. It covers every batch in this session. ${WITHDRAWAL_DISCLOSURE} ${WITHDRAWAL_EFFECT_NOTE}`,
 ] as const;
+
+export const CONSENT_RENEWAL_PRIVACY_NOTE =
+  "Returning sessions keep earlier responses, prior consent records, and existing withdrawal reference codes intact. Agreeing records the current notice version and agreement time against your anonymous session.";
 
 export const CONSENT_AGREEMENT_LABEL =
   "I have read how my data will be used and agree to take part in this study.";

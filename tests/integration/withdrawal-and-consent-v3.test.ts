@@ -19,6 +19,7 @@ import {
 const MIGRATION = "20261218010000_withdrawal_and_consent_v3.sql";
 const PRIOR_MIGRATION = "20261026100000_normalized_transit_arrays.sql";
 const CONSENT_V3 = "2026-12-18-v3";
+const ACTIVE_CONSENT = "2026-12-18-v4";
 
 const ATTEMPT_A = "VAL_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
 const ATTEMPT_B = "VAL_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
@@ -62,7 +63,7 @@ async function seedDataset(ids: readonly string[] = ["D_1", "D_2", "D_3"]): Prom
 
 async function seedAttempt(
   validatorId: string,
-  consentVersion: string | null = CONSENT_V3,
+  consentVersion: string | null = ACTIVE_CONSENT,
   proficiency: string | null = "fluent",
 ): Promise<void> {
   await query(

@@ -7,16 +7,20 @@
 - Use the hardened flow in [the approved specification](SPEC.md). Researchers preview
   counts, reauthenticate and confirm. Keep the log free of participant information.
 - Use the Night design for the signed-in sidebar. Keep public participation separate.
+- Align the online notice with ICF v1.2. Preserve earlier receipts when participants
+  agree again and allow access to saved withdrawal codes without renewed consent.
 
 ## Decided on delegation
 
-- Use notice version `2026-12-18-v3` for the website and mark the revised Word form
-  v1.1 draft. The notice identifier is shared by the consent module and SQL checks.
+- The withdrawal release used notice `2026-12-18-v3`. The electronic consent update
+  uses `2026-12-18-v4` in the consent module and database checks. The ICF version
+  identifies the Word draft separately.
 - Keep withdrawal requests in the restricted study mailbox. The app has no inbox
   integration and does not save the sender address.
 
 ## Open
 
-Before collection, the team and ethics advisers need to settle mailbox retention,
+Before releasing v4, confirm electronic consent and retention with SLU-REC.
+The team and ethics advisers also need to settle mailbox retention,
 access to downloaded copies and the recovery procedure for old backups. See
 [Handling a withdrawal](WITHDRAWALS.md).

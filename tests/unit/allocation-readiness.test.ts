@@ -20,7 +20,7 @@ it("skips CI and preview builds without production credentials", async () => {
   expect(request).not.toHaveBeenCalled();
 });
 it("requires the exact readiness contract", async () => {
-  const request = vi.fn().mockResolvedValue(new Response(JSON.stringify("sadino-withdrawal-v1")));
+  const request = vi.fn().mockResolvedValue(new Response(JSON.stringify("sadino-consent-v4")));
   expect(
     await checkAllocationReadiness(
       {
@@ -31,7 +31,18 @@ it("requires the exact readiness contract", async () => {
       request,
     ),
   ).toEqual({ skipped: false });
-  expect(request.mock.calls[0][0]).toBe(
-    "https://fixture.invalid/rest/v1/rpc/withdrawal_readiness_v1",
-  );
+  expect(request.mock.calls[0][0]).toBe("https://fixture.invalid/rest/v1/rpc/consent_readiness_v4");
+});
+it("refuses the previous withdrawal-only release contract", async () => {
+  const request = vi.fn().mockResolvedValue(new Response(JSON.stringify("sadino-withdrawal-v1")));
+  await expect(
+    checkAllocationReadiness(
+      {
+        VERCEL_ENV: "production",
+        SUPABASE_URL: "https://fixture.invalid",
+        SUPABASE_SERVICE_ROLE_KEY: "fixture",
+      },
+      request,
+    ),
+  ).rejects.toThrow(/schema is not ready/);
 });

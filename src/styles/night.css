@@ -983,6 +983,16 @@ fieldset {
   color: var(--color-sheet-ink);
   margin-bottom: 1px;
 }
+.sd-cl a {
+  color: var(--color-sheet-ink);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.sd-sheet :is(a, button, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-sheet-ink);
+  outline-offset: 3px;
+}
 .sd-shead {
   flex: none;
 }
@@ -1080,6 +1090,7 @@ fieldset {
   }
   .sd-acts {
     flex-direction: row;
+    flex-wrap: wrap;
     align-items: center;
     gap: 12px;
   }
@@ -1485,10 +1496,13 @@ html[data-lite] .sd-onboarding-panel {
 .sd-notice {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 14px;
   align-items: flex-start;
+  width: 100%;
+  min-width: 0;
 }
-.sd-notice h2 {
+.sd-notice h2,
+.sd-notice h3 {
   margin: 0;
   font-size: 22px;
   font-weight: 600;
@@ -1499,6 +1513,68 @@ html[data-lite] .sd-onboarding-panel {
   font-size: 16px;
   line-height: 1.45;
   color: var(--color-ink-muted);
+}
+.sd-renewal-box {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: flex-start;
+  width: 100%;
+  min-width: 0;
+  padding: 16px 18px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+.sd-renewal-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.sd-renewal-list li {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--color-ink-muted);
+}
+.sd-renewal-list b {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-ink);
+  margin-bottom: 2px;
+}
+.sd-notice .sd-renewal-note {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--color-ink-muted);
+}
+.sd-notice .sd-renewal-agree {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--color-ink);
+  font-weight: 700;
+}
+.sd-inline-lnk {
+  color: var(--color-ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.sd-inline-lnk:focus-visible {
+  outline: 2px solid var(--color-ink-a90);
+  outline-offset: 3px;
+}
+.s-welcome .sd-stage:has(.sd-onboarding) .sd-top {
+  position: static;
+}
+.sd-renewal-decline {
+  display: flex;
+  align-items: flex-start;
 }
 
 /* Status kicker, spinner, skeleton, inline alert and retry notice. */

@@ -1,36 +1,31 @@
 # State
 
-Updated 18 December 2026 · Branch `feat/withdrawal-reference-sidebar` · Last work commit `47fbb7f`
+Updated 18 December 2026 · Branch `feat/electronic-consent` · Last implementation commit `9eec7ad`
 
 ## Now
 
-The approved withdrawal feature is implemented locally. The hosted database and website
-have not been changed during this work.
+The electronic consent update for ICF v1.2 is verified on the feature branch.
+Production still uses the prior notice. No hosted migrations ran for this update.
 
 ## Done this session
 
-- Added one private reference per attempt, available after a saved answer and across batches.
-- Added a protected researcher sidebar and a withdrawal workflow with reauthentication,
-  preview counts, single-use confirmations and anonymous audit events.
-- Updated the website notice to `2026-12-18-v3` and created the v1.1 Word draft.
-  The two existing Word drafts remain local and unchanged.
-- Checked mobile and desktop layouts using a synthetic researcher session. Verified
-  concurrent withdrawal, replay and a late save against a disposable PostgreSQL cluster.
-- Passed typecheck, lint, formatting, 2,386 unit and DOM tests and a local production
-  build with placeholder database settings.
-- All 368 integration tests in 27 files passed serially with no unhandled errors.
-  The import test adapters yield every 128 writes to keep worker messages moving.
+- Added notice `2026-12-18-v4`, renewal and access to withdrawal codes without renewed consent.
+- Preserved previous receipts during renewal and removed history on confirmed withdrawal.
+- Added a production build check for the new schema and restricted history access.
+- Passed 2,160 unit tests, 233 DOM tests and 376 integration tests, plus type checking,
+  lint, formatting and the local production build.
+- Verified renewal and withdrawal races on disposable PostgreSQL. Checked the dialog
+  and returning participant controls in Chromium at 320, 375 and 1,440 pixels.
+- Both untracked Word files remain local.
 
 ## Next
 
-1. Resolve the research team's open decisions in [DECISIONS.md](DECISIONS.md).
-2. With separate release approval, coordinate both December 18 migrations and the
-   matching build using [CONSENT-MIGRATION.md](CONSENT-MIGRATION.md).
+Confirm electronic consent and the retention period with SLU-REC. Obtain separate
+release approval before merging or deploying. Follow [the rollout](CONSENT-MIGRATION.md)
+for both forward migrations and the matching website build.
 
-## Blockers
+## Limits and open decisions
 
-No production release has been authorized. The Word draft needs review.
-
-## Open decisions
-
-Mailbox retention, handling prior exports and backup reconciliation remain with the team.
+The manual progress reset leaves archived receipts behind. Never use it for withdrawal.
+Earlier overwritten receipts cannot be recovered. See [decisions](DECISIONS.md) for
+mailbox retention, downloaded copies and handling of backups.
