@@ -17,7 +17,7 @@ let db: TestDatabase;
 async function seed(target = db) {
   await query(
     target,
-    `insert into validators(id,ilocano_proficiency,consent_version,consent_accepted_at) values ('VAL_000000000000000000000000000000aa','fluent','2026-12-18-v4',now())`,
+    `insert into validators(id,ilocano_proficiency,consent_version,consent_accepted_at) values ('VAL_000000000000000000000000000000aa','fluent','2026-12-18-v5',now())`,
   );
   await query(
     target,
@@ -83,7 +83,7 @@ describe("public validation security over real PostgreSQL", () => {
   it("allows a full study with pooled judgment, English and Filipino responses", async () => {
     await query(
       db,
-      `insert into validators(id,ilocano_proficiency,consent_version,consent_accepted_at) select 'VAL_'||lpad(n::text,32,'0'),'fluent','2026-12-18-v4',now() from generate_series(1,3) n`,
+      `insert into validators(id,ilocano_proficiency,consent_version,consent_accepted_at) select 'VAL_'||lpad(n::text,32,'0'),'fluent','2026-12-18-v5',now() from generate_series(1,3) n`,
     );
     await query(
       db,
@@ -117,7 +117,7 @@ describe("public validation security over real PostgreSQL", () => {
     await seed();
     await query(
       db,
-      `insert into validators(id,ilocano_proficiency,consent_version,consent_accepted_at) values ('VAL_deadbeef','fluent','2026-12-18-v4',now())`,
+      `insert into validators(id,ilocano_proficiency,consent_version,consent_accepted_at) values ('VAL_deadbeef','fluent','2026-12-18-v5',now())`,
     );
     await query(
       db,
@@ -186,7 +186,7 @@ describe("public validation security over real PostgreSQL", () => {
       status: "refused",
       refusal_reason: "consent_required",
     });
-    await query(db, `update validators set consent_version='2026-12-18-v4'`);
+    await query(db, `update validators set consent_version='2026-12-18-v5'`);
     expect(
       (await submit("VAL_000000000000000000000000000000aa", null, null, null))[0],
     ).toMatchObject({ status: "recorded" });

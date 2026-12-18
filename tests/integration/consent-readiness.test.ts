@@ -18,9 +18,9 @@ it("refuses a release when receipt history has public grants", async () => {
         await tx.exec(migration.sql);
       });
     }
-    const probe = "select consent_readiness_v4() as contract";
+    const probe = "select consent_readiness_v5() as contract";
     expect(await asRole(db, { role: "service_role" }, (tx) => tx.query(probe))).toMatchObject({
-      rows: [{ contract: "sadino-consent-v4" }],
+      rows: [{ contract: "sadino-consent-v5" }],
     });
     for (const role of ["anon", "authenticated"] as const) {
       await expect(asRole(db, { role }, (tx) => tx.query(probe))).rejects.toThrow(

@@ -1,11 +1,6 @@
 import { createHash } from "node:crypto";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import {
-  applyMigrationByName,
-  applyMigrations,
-  applyMigrationsUntil,
-  readMigrations,
-} from "./support/migrations";
+import { applyMigrationByName, applyMigrationsUntil, readMigrations } from "./support/migrations";
 import {
   applySql,
   asRole,
@@ -17,6 +12,7 @@ import {
 } from "./support/pglite";
 
 const MIGRATION = "20261218010000_withdrawal_and_consent_v3.sql";
+const V5_MIGRATION = "20261219030000_consent_retention_v5.sql";
 const PRIOR_MIGRATION = "20261026100000_normalized_transit_arrays.sql";
 const CONSENT_V3 = "2026-12-18-v3";
 const ACTIVE_CONSENT = "2026-12-18-v4";
@@ -36,7 +32,8 @@ let db: TestDatabase;
 
 beforeAll(async () => {
   db = await createTestDatabase();
-  await applyMigrations(db);
+  // This historical suite covers v3 behavior as extended by v4, before v5 changes the contract.
+  await applyMigrationsUntil(db, V5_MIGRATION);
 }, 120_000);
 
 afterAll(async () => {

@@ -1,5 +1,23 @@
 # Consent and research-translation rollouts
 
+## Individual response retention for ICF v1.3
+
+Notice `2026-12-18-v5` adds the retention terms. Confirm the revised wording and
+archive arrangements before release. Pause collection, apply
+`20261219030000_consent_retention_v5.sql` after the v4 migrations and verify
+that the service role receives `sadino-consent-v5` from `consent_readiness_v5()`.
+Deploy the matching build and verify the retention section on the start screen.
+Check renewal and withdrawal with disposable data before resuming collection.
+An earlier acceptance cannot authorize new responses. Do not backfill consent.
+
+Record the actual final approval date for Thesis 2, including revisions.
+May 2027 is an estimate. Restrict the archive of individual responses to the
+research team for five years from that approval date. At the end of that period,
+securely delete individual responses. Account for exports, backups and withdrawal
+requests in the team's procedure. The website does not automate these steps.
+Do not infer a separate retention period for the validated dataset or apply
+new terms retroactively to attempts that never accepted them.
+
 ## Electronic consent for ICF v1.2
 
 Notice `2026-12-18-v4` describes the online agreement proposed in the ICF draft.

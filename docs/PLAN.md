@@ -11,3 +11,9 @@
 - [x] Add notice 2026-12-18-v4 and preserve receipts. Test stale writes, renewal, retries and withdrawal in disposable PostgreSQL.
 - [x] Update the Night notice and renewal controls. Check both screen sizes, keyboard access, decline and reference retrieval.
 - [x] Coordinate release checks and fixtures. Verify tests, static checks, production build and release instructions.
+
+## Response retention
+
+- [x] Compare the Word form and website against the approved five-year rule and verify notice version, keyboard access and reflow.
+- [x] Test renewal, history, withdrawal, stale writes and release readiness on a disposable database.
+- [x] Verify static checks, full suites, build and rollout notes.

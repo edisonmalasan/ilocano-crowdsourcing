@@ -72,3 +72,28 @@ Coordinate a new website notice identifier with an additive SQL migration. Prese
 - Research ethics and privacy. Use the supplied SLU-REC survey template Part II, SADINO Informed Consent Guidelines and Sadino ICF v1.2 draft for voluntary agreement and opportunity to ask questions. Electronic documentation remains proposed for review.
 - Accessibility and responsive design. Follow [Night](DESIGN-SYSTEM.md) and [WCAG 2.2 AA](https://www.w3.org/TR/WCAG22/) for reflow, keyboard operation, labels and focus.
 - Database integrity and software verification. Use [PostgreSQL transactions](https://www.postgresql.org/docs/current/tutorial-transactions.html) for receipt preservation and [Gherkin](https://cucumber.io/docs/gherkin/reference/) for acceptance tests.
+
+## Research response retention and archiving (Balanced, approved)
+
+### Part A — Participant experience
+
+The Word form and website will explain when archiving starts, who can access the archive, how long it lasts, and what happens afterward. Approved retention terms follow.
+
+> We will keep your individual responses securely until Thesis 2 receives final approval, including any required revisions. We expect approval in May 2027. From the date of final approval, we will archive your responses for five years. Only the research team will have access to the archive. At the end of those five years, we will securely delete your individual responses.
+
+May 2027 is an estimate. This policy covers individual responses. It sets no new rule for the validated dataset. Keep the existing withdrawal limits visible. This change covers consent and its records. It does not move, delete or grant new access to data.
+
+- Given either format, when a participant reads the notice before agreeing, then the retention terms and version match across both formats.
+- Given a participant on mobile or desktop, when they review the notice, then all terms and controls are reachable by keyboard and touch.
+- Given an older agreement, when the participant returns, then continuing requires renewed agreement. Declining still allows access to the withdrawal code.
+- Given renewal, when the server records the new version and time, then earlier receipts and responses remain intact. Renewal does not imply retroactive permission for other attempts.
+
+### Part B — Implementation
+
+Update Sadino-Informed-Consent-Form-v1.docx and the website notice together. Check all version references, document integrity and layout. Use a forward migration for v5, preserve restricted consent history, update readiness checks and reject stale writes. Test renewal, refusal, withdrawal and repeat acceptance on disposable data. Check the rendered website on mobile and desktop. Production rollout requires separate authorization.
+
+### Standards applied
+
+- Research ethics and privacy. Follow the SADINO guidelines and SLU-REC survey template. Use [RA 10173, section 16(b)(7)](https://privacy.gov.ph/Data-Privacy-Act/) as a reference for disclosing storage duration.
+- Accessibility. Test reflow and keyboard access against [WCAG 2.2](https://www.w3.org/TR/WCAG22/).
+- Database integrity. Preserve earlier receipts in the same [PostgreSQL transaction](https://www.postgresql.org/docs/current/tutorial-transactions.html) as renewal.

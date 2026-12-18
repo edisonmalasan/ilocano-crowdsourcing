@@ -126,7 +126,7 @@ try {
     if (populated) {
       // Realistic, structurally valid fixtures: 960 five-entry batches and 4,800 responses.
       const owner = identity("VAL_");
-      sql(`insert into validators(id,ilocano_proficiency,consent_version,consent_accepted_at) values('${owner}','fluent','2026-12-18-v4',now());
+      sql(`insert into validators(id,ilocano_proficiency,consent_version,consent_accepted_at) values('${owner}','fluent','2026-12-18-v5',now());
       create temporary table bench_entries as select id,row_number() over(order by id)::int n from dataset_entries;
       insert into validation_batches(id,validator_id,created_at) select 'BENCH_'||g,'${owner}',now() from generate_series(0,959) g;
       insert into batch_entries(batch_id,dataset_entry_id,position) select 'BENCH_'||((n-1)/5),id,((n-1)%5)+1 from bench_entries;
@@ -141,7 +141,7 @@ try {
           batch = identity("BAT_");
         const plan = JSON.parse(
           sql(`begin;
-        insert into validators(id,ilocano_proficiency,consent_version,consent_accepted_at) values('${owner}','fluent','2026-12-18-v4',now());
+        insert into validators(id,ilocano_proficiency,consent_version,consent_accepted_at) values('${owner}','fluent','2026-12-18-v5',now());
         explain (analyze,buffers,format json) select * from allocate_validation_batch_${version}('${owner}','${batch}',5,1800,now());
         rollback;`),
         )[0];
@@ -161,7 +161,7 @@ try {
     for (const count of [40, 100]) {
       const owners = Array.from({ length: count }, () => identity("VAL_"));
       sql(
-        `insert into validators(id,ilocano_proficiency,consent_version,consent_accepted_at) values ${owners.map((x) => `('${x}','fluent','2026-12-18-v4',now())`).join(",")};`,
+        `insert into validators(id,ilocano_proficiency,consent_version,consent_accepted_at) values ${owners.map((x) => `('${x}','fluent','2026-12-18-v5',now())`).join(",")};`,
       );
       const results = await Promise.all(
         owners.map(async (owner) => {
@@ -205,7 +205,7 @@ try {
   }
   const owner = identity("VAL_");
   sql(
-    `insert into validators(id,ilocano_proficiency,consent_version,consent_accepted_at) values('${owner}','fluent','2026-12-18-v4',now())`,
+    `insert into validators(id,ilocano_proficiency,consent_version,consent_accepted_at) values('${owner}','fluent','2026-12-18-v5',now())`,
   );
   const retries = await Promise.all(Array.from({ length: 10 }, () => start(owner)));
   assert.equal(new Set(retries.map((x) => x.batchId)).size, 1);
@@ -248,7 +248,7 @@ try {
   );
   const fresh = identity("VAL_");
   sql(
-    `insert into validators(id,ilocano_proficiency,consent_version,consent_accepted_at) values('${fresh}','fluent','2026-12-18-v4',now())`,
+    `insert into validators(id,ilocano_proficiency,consent_version,consent_accepted_at) values('${fresh}','fluent','2026-12-18-v5',now())`,
   );
   const freshBatch = await start(fresh);
   assert.equal(freshBatch.status, "started");

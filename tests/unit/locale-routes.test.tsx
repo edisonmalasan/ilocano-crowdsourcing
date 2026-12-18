@@ -6,7 +6,7 @@ import HomePage from "@/app/page";
 import StartPage from "@/app/start/page";
 import ReadyPage from "@/app/ready/page";
 import NotFound from "@/app/not-found";
-import { CONSENT_NOTICE } from "@/lib/validators/consent";
+import { CONSENT_NOTICE, CONSENT_NOTICE_LABELS } from "@/lib/validators/consent";
 vi.mock("server-only", () => ({}));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
 vi.mock("next/headers", () => ({
@@ -45,7 +45,10 @@ describe("English public routes ignore former preferences", () => {
     const form = readFileSync(join(root, "src/app/start/screening-form.tsx"), "utf8");
     expect(form).toContain("<ConsentSheet");
     expect(form).toContain("CONSENT_NOTICE_VERSION");
-    expect(CONSENT_NOTICE).toHaveLength(6);
+    expect(CONSENT_NOTICE).toHaveLength(CONSENT_NOTICE_LABELS.length);
+    const retention = CONSENT_NOTICE_LABELS.indexOf("How long we keep your answers");
+    expect(retention).toBeGreaterThanOrEqual(0);
+    expect(CONSENT_NOTICE[retention]).toContain("five years");
   });
   it("sets document English and removes active locale persistence and switching modules", () => {
     const root = process.cwd();

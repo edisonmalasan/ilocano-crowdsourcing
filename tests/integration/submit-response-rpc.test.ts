@@ -57,7 +57,7 @@ async function seedEntries(ids: readonly string[]): Promise<void> {
 async function seedValidator(id: string): Promise<void> {
   await applySql(
     db,
-    `insert into public.validators (id, consent_version, consent_accepted_at) values ('${id}', '2026-12-18-v4', '2026-12-18T00:00:00Z')`,
+    `insert into public.validators (id, consent_version, consent_accepted_at) values ('${id}', '2026-12-18-v5', '2026-12-18T00:00:00Z')`,
     `validator ${id}`,
   );
 }
