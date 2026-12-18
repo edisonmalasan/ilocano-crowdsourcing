@@ -6,11 +6,7 @@ import { createPortal } from "react-dom";
 import { clearStoredValidatorId, readStoredValidatorId } from "@/lib/validators/browser-identity";
 import { getWithdrawalReferenceAction } from "@/lib/validators/withdrawal-actions";
 import type { WithdrawalReferenceFailureReason } from "@/lib/validators/withdrawal-actions-core";
-import {
-  WITHDRAWAL_DISCLOSURE,
-  WITHDRAWAL_EFFECT_NOTE,
-  WITHDRAWAL_EMAIL,
-} from "@/lib/validators/withdrawal-copy";
+import { WITHDRAWAL_EFFECT_NOTE, WITHDRAWAL_EMAIL } from "@/lib/validators/withdrawal-copy";
 
 import styles from "./withdrawal-reference.module.css";
 
@@ -23,7 +19,7 @@ type LookupState =
 
 type CopyStatus = "idle" | "copied" | "manual";
 
-const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
+const FOCUSABLE = 'a[href], summary, button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 function failureMessage(reason: WithdrawalReferenceFailureReason): string {
   switch (reason) {
@@ -67,19 +63,21 @@ async function copyTextWithFallback(
 }
 
 function DisclosureParagraphs({ linkClassName }: { readonly linkClassName: string }) {
-  const [beforeEmail, afterEmail] = WITHDRAWAL_DISCLOSURE.split(WITHDRAWAL_EMAIL);
   return (
     <>
       <p className={linkClassName === styles.emailLink ? styles.copy : styles.sheetCopy}>
-        {beforeEmail}
+        Keep your code private. To withdraw all answers from this session, email your code to{" "}
         <a href={`mailto:${WITHDRAWAL_EMAIL}`} className={linkClassName}>
           {WITHDRAWAL_EMAIL}
         </a>
-        {afterEmail}
+        . Emailing links your address to this session.
       </p>
-      <p className={linkClassName === styles.emailLink ? styles.copy : styles.sheetMuted}>
+      <details className={linkClassName === styles.emailLink ? styles.copy : styles.sheetMuted}>
+        <summary className={linkClassName}>Privacy and removal limits</summary>
+        No name or reason needed. We don’t store your email with your answers. Anyone with your code
+        can request removal. Without it, we may be unable to find your answers.{" "}
         {WITHDRAWAL_EFFECT_NOTE}
-      </p>
+      </details>
     </>
   );
 }

@@ -115,7 +115,8 @@ participants to confirm they are 18 or older; the server records only the notice
 
 Save your private reference code before leaving. One code covers every batch in the same
 attempt. To withdraw those answers, email sadino.thesis@gmail.com with the code. This links
-your address to the attempt for the team handling your request. Researchers can review and
+your address to the attempt for the team handling your request. Expand **Privacy and removal
+limits** below the email link for details. Researchers can review and
 confirm removal under [Withdrawals](docs/WITHDRAWALS.md).
 
 | Route                            | Role                                                                                                               |
